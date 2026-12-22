@@ -246,33 +246,30 @@ const rlsNote: Record<string, string> = {
 
           <figure class="viz" aria-label="How the services connect. Refs and keys are examples.">
             <svg class="viz-lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-              <path class="ln" pathLength="100" data-at=".6" d="M50 13 L50 30" />
-              <path class="ln" pathLength="100" data-at=".14" d="M36 47 C36 58 20 56 20 66" />
-              <path class="ln" pathLength="100" data-at=".2" d="M50 47 C50 57 53 57 53 66" />
-              <path class="ln" pathLength="100" data-at=".23" d="M64 47 C64 57 83 56 83 66" />
-              <path class="ln" pathLength="100" data-at=".26" d="M68 38.5 L72 38.5" />
-              <path class="ln" pathLength="100" data-at=".29" d="M23 38.5 L30 38.5" />
-              <path class="ln" pathLength="100" data-at=".29" d="M11 47 L11 66" />
-              <path id="route" d="M50 13 L50 38 L36 47 C36 58 20 56 20 66" fill="none" stroke="none" />
+              <path class="ln" data-p="cl" pathLength="100" data-at=".6" d="M49 12 L49 27" />
+              <path class="ln" data-p="pg" pathLength="100" data-at=".14" d="M38 44 C38 53 21 53 21 62" />
+              <path class="ln" data-p="rd" pathLength="100" data-at=".2" d="M49 44 C49 51 55 55 55 62" />
+              <path class="ln" data-p="s3" pathLength="100" data-at=".23" d="M60 44 C60 53 84 53 84 62" />
+              <path class="ln" data-p="fn" pathLength="100" data-at=".26" d="M66 35.5 L73 35.5" />
+              <path class="ln" data-p="wk" pathLength="100" data-at=".29" d="M23 35.5 L32 35.5" />
+              <path class="ln" data-p="wp" pathLength="100" data-at=".29" d="M10 44 L10 62" />
             </svg>
-            <svg class="viz-packets" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-              <circle class="pk" r="1.3"><animateMotion dur="2.6s" repeatCount="indefinite" keyPoints="0;1;0" keyTimes="0;.5;1" calcMode="linear"><mpath href="#route" /></animateMotion></circle>
-              <circle class="pk pk2" r="1.3"><animateMotion dur="2.6s" begin="-1.3s" repeatCount="indefinite" keyPoints="0;1;0" keyTimes="0;.5;1" calcMode="linear"><mpath href="#route" /></animateMotion></circle>
-            </svg>
+            <div class="viz-packets" aria-hidden="true"><i class="pk"></i><i class="pk"></i><i class="pk"></i><i class="pk"></i></div>
 
-            <div class="node n-clients" data-at=".6" style="left:30%;top:2%;width:40%;height:11%"><b>Your app</b><span>browser, server, agent</span></div>
-            <div class="node n-app" data-at=".14" style="left:30%;top:30%;width:38%;height:17%"><b>app <em>:8000</em></b><span>dashboard and every API</span></div>
-            <div class="node n-runner" data-at=".26" style="left:72%;top:30%;width:27%;height:17%"><b>functions-runner</b><span>sandbox, no db access</span></div>
-            <div class="node n-worker" data-at=".29" style="left:1%;top:30%;width:22%;height:17%"><b>worker</b><span>scheduler</span></div>
-            <div class="node n-pg" data-at=".17" style="left:1%;top:66%;width:38%;height:31%">
+            <div class="node n-clients" data-n="client" data-at=".6" style="left:29%;top:1%;width:40%;height:11%"><b>Your app</b><span>browser, server, agent</span></div>
+            <div class="node n-app" data-n="app" data-at=".14" style="left:32%;top:27%;width:34%;height:17%"><b>app <em>:8000</em></b><span>dashboard and every API</span></div>
+            <div class="node n-runner" data-n="runner" data-at=".26" style="left:73%;top:27%;width:26%;height:17%"><b>functions-runner</b><span>sandbox, no db access</span></div>
+            <div class="node n-worker" data-n="worker" data-at=".29" style="left:1%;top:27%;width:22%;height:17%"><b>worker</b><span>scheduler</span></div>
+            <div class="node n-pg" data-n="pg" data-at=".17" style="left:1%;top:62%;width:40%;height:19%">
               <b>postgres</b>
               <ul class="dbs mono">
                 <li>buntubase <em>control</em></li>
                 <li class="db-new" data-at=".46">bb_k3x9&hellip; <em>Storefront</em></li>
               </ul>
             </div>
-            <div class="node n-redis" data-at=".2" style="left:41%;top:66%;width:24%;height:15%"><b>redis</b><span>cache, queue</span></div>
-            <div class="node n-s3" data-at=".23" style="left:67%;top:66%;width:32%;height:15%"><b>rustfs</b><span>files, backups</span></div>
+            <div class="node n-redis" data-n="redis" data-at=".2" style="left:43%;top:62%;width:24%;height:15%"><b>redis</b><span>cache, queue</span></div>
+            <div class="node n-s3" data-n="s3" data-at=".23" style="left:69%;top:62%;width:30%;height:15%"><b>rustfs</b><span>files, backups</span></div>
+            <figcaption class="viz-cap" data-cap>The app takes every request and talks to Postgres, Redis, storage and the functions runner.</figcaption>
           </figure>
         </div>
 

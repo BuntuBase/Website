@@ -881,20 +881,58 @@ ul.plain li::marker {
 .js .scene:not(.static) .viz-lines .ln:not(.on) {
   stroke-dashoffset: 100;
 }
-.viz-packets {
-  opacity: 0;
-  transition: opacity 0.5s;
+.viz-lines .ln.lit {
+  stroke: var(--brand);
 }
-.scene[data-live] .viz-packets {
-  opacity: 1;
+.viz-lines .ln.lit-res {
+  stroke: var(--ok);
+}
+.viz-packets {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
 }
 .pk {
-  fill: var(--brand);
-  filter: drop-shadow(0 0 2px color-mix(in srgb, var(--brand) 70%, transparent));
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 2.8cqw;
+  height: 2.8cqw;
+  margin: -1.4cqw 0 0 -1.4cqw;
+  border-radius: 50%;
+  background: var(--brand);
+  box-shadow:
+    0 0 0 0.5cqw color-mix(in srgb, var(--brand) 22%, transparent),
+    0 0 2.4cqw color-mix(in srgb, var(--brand) 70%, transparent);
+  opacity: 0;
 }
-.pk2 {
-  fill: var(--ok);
-  filter: drop-shadow(0 0 2px color-mix(in srgb, var(--ok) 70%, transparent));
+.viz-packets[data-res] .pk {
+  background: var(--ok);
+  box-shadow:
+    0 0 0 0.5cqw color-mix(in srgb, var(--ok) 22%, transparent),
+    0 0 2.4cqw color-mix(in srgb, var(--ok) 70%, transparent);
+}
+.pk:nth-child(2) {
+  scale: 0.8;
+}
+.pk:nth-child(3) {
+  scale: 0.6;
+}
+.pk:nth-child(4) {
+  scale: 0.4;
+}
+.viz-cap {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  margin: 0;
+  min-height: 2.7em;
+  font-size: max(0.82rem, 2.3cqw);
+  line-height: 1.35;
+  color: var(--ink-3);
+  text-align: center;
+  text-wrap: balance;
 }
 .node {
   position: absolute;
@@ -909,7 +947,32 @@ ul.plain li::marker {
   box-shadow: 0 14px 34px -18px color-mix(in srgb, var(--ink) 45%, transparent);
   font-size: clamp(0.56rem, 2.5cqw, 0.95rem);
   line-height: 1.25;
-  transition: opacity 0.55s, transform 0.7s var(--ease), box-shadow 0.5s, border-color 0.5s;
+  transition: opacity 0.55s, transform 0.7s var(--ease), box-shadow 0.35s, border-color 0.35s;
+}
+.js .scene:not(.static) .node.on {
+  animation: node-in 1s var(--ease);
+}
+.node.hot {
+  border-color: var(--brand);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--brand) 35%, transparent),
+    0 0 2.2rem -0.5rem color-mix(in srgb, var(--brand) 65%, transparent);
+}
+.n-clients.hot {
+  border-color: var(--ok);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--ok) 35%, transparent),
+    0 0 2.2rem -0.5rem color-mix(in srgb, var(--ok) 65%, transparent);
+}
+@keyframes node-in {
+  from {
+    outline: 2px solid color-mix(in srgb, var(--brand) 55%, transparent);
+    outline-offset: 0;
+  }
+  to {
+    outline: 2px solid transparent;
+    outline-offset: 0.8rem;
+  }
 }
 .js .scene:not(.static) .node:not(.on) {
   opacity: 0;
@@ -934,9 +997,10 @@ ul.plain li::marker {
   border-color: color-mix(in srgb, var(--brand) 60%, var(--line-strong));
 }
 .n-runner b {
-  font-size: 0.84em;
+  font-size: 0.76em;
 }
 .n-runner {
+  padding: 0 2.4%;
   border: 1.5px dashed color-mix(in srgb, var(--brand) 70%, transparent);
   background: var(--brand-soft);
 }
@@ -968,11 +1032,6 @@ ul.plain li::marker {
 }
 .db-new {
   color: var(--ok);
-}
-.scene[data-live] .n-app,
-.scene[data-live] .n-pg {
-  border-color: var(--brand);
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--brand) 30%, transparent), 0 0 40px -10px color-mix(in srgb, var(--brand) 60%, transparent);
 }
 .scene-meter {
   position: absolute;

@@ -37,6 +37,7 @@ let typed: Typed[] = [];
 let timed: { el: Element; at: number }[] = [];
 let steps: HTMLElement[] = [];
 let lastP = -1;
+let setFlow: (p: number) => void = () => {};
 
 if (scene) {
   if (reduce) {
@@ -71,6 +72,170 @@ function updateScene() {
   scene.dataset.step = String(step);
   steps.forEach((li) => li.classList.toggle('is-active', li.dataset.step === String(step)));
   scene.toggleAttribute('data-live', p >= 0.8);
+  setFlow(p);
+}
+
+/* ---------------------------------------------- request flow in the diagram */
+// While the diagram is on screen, requests travel along its lines: out as blue packets, back as green ones.
+// Every node that a packet reaches lights up. Which story plays depends on how far the scene has scrolled.
+type Hop = { p: string; dir: 1 | -1; at: number; dur: number; to: string; from?: string; res: boolean };
+type Story = { length: number; hops: Hop[]; caps: { at: number; text: string }[] };
+type Step = [path: string, dir: 1 | -1, dur: number, to: string, res?: boolean, from?: string];
+
+function story(requests: { cap: string; steps: Step[] }[], gap: number): Story {
+  const hops: Hop[] = [];
+  const caps: Story['caps'] = [];
+  let t = 0;
+  for (const r of requests) {
+    caps.push({ at: t, text: r.cap });
+    for (const [p, dir, dur, to, res = false, from] of r.steps) {
+      hops.push({ p, dir, at: t, dur, to, from, res });
+      t += dur + 0.12;
+    }
+    t += gap;
+  }
+  return { length: t, hops, caps };
+}
+
+const provision = story(
+  [
+    {
+      cap: 'Create a project: the app queues a job and the worker creates the database and its roles.',
+      steps: [
+        ['wk', -1, 0.6, 'worker', false, 'app'],
+        ['wp', 1, 0.8, 'pg'],
+        ['wp', -1, 0.8, 'worker', true],
+        ['wk', 1, 0.6, 'app', true],
+      ],
+    },
+  ],
+  0.9,
+);
+const requests = story(
+  [
+    {
+      cap: 'GET /todos: the app checks the key and the rate limit in Redis, then asks Postgres.',
+      steps: [
+        ['cl', 1, 0.7, 'app', false, 'client'],
+        ['rd', 1, 0.7, 'redis'],
+        ['rd', -1, 0.7, 'app', true],
+        ['pg', 1, 0.8, 'pg'],
+        ['pg', -1, 0.8, 'app', true],
+        ['cl', -1, 0.7, 'client', true],
+      ],
+    },
+    {
+      cap: 'Upload a file: the app writes it to RustFS.',
+      steps: [
+        ['cl', 1, 0.7, 'app', false, 'client'],
+        ['s3', 1, 0.9, 's3'],
+        ['s3', -1, 0.9, 'app', true],
+        ['cl', -1, 0.7, 'client', true],
+      ],
+    },
+    {
+      cap: 'Call a function: the app hands the request to the sandboxed runner.',
+      steps: [
+        ['cl', 1, 0.7, 'app', false, 'client'],
+        ['fn', 1, 0.5, 'runner'],
+        ['fn', -1, 0.5, 'app', true],
+        ['cl', -1, 0.7, 'client', true],
+      ],
+    },
+  ],
+  0.6,
+);
+
+const viz = scene?.querySelector<HTMLElement>('.viz') ?? null;
+if (scene && viz && !reduce && !scene.classList.contains('static')) {
+  const nodes = new Map(Array.from(viz.querySelectorAll<HTMLElement>('[data-n]')).map((el) => [el.dataset.n!, el]));
+  const lines = new Map(Array.from(viz.querySelectorAll<SVGPathElement>('path[data-p]')).map((el) => [el.dataset.p!, el]));
+  const lengths = new Map(Array.from(lines).map(([k, el]) => [k, el.getTotalLength()]));
+  const layer = viz.querySelector<HTMLElement>('.viz-packets')!;
+  const dots = Array.from(layer.querySelectorAll<HTMLElement>('.pk'));
+  const cap = viz.querySelector<HTMLElement>('[data-cap]');
+  const idle = cap?.textContent ?? '';
+  const ease = (u: number) => u * u * (3 - 2 * u);
+
+  let current: Story | null = null;
+  let t0 = 0;
+  let seen = false;
+  let raf = 0;
+  let hot = new Set<string>();
+  let lastCap = '';
+
+  const clear = () => {
+    dots.forEach((d) => (d.style.opacity = '0'));
+    nodes.forEach((n) => n.classList.remove('hot'));
+    lines.forEach((l) => l.classList.remove('lit', 'lit-res'));
+    hot = new Set();
+    if (cap && lastCap) cap.textContent = idle;
+    lastCap = '';
+  };
+
+  const tick = (now: number) => {
+    raf = 0;
+    if (!current || !seen) return;
+    const t = ((now - t0) / 1000) % current.length;
+    const nextHot = new Set<string>();
+    let active: Hop | null = null;
+    for (const h of current.hops) {
+      if (t >= h.at && t < h.at + h.dur) active = h;
+      if (h.from && t >= h.at && t < h.at + 0.6) nextHot.add(h.from);
+      const arrived = h.at + h.dur;
+      if (t >= arrived && t < arrived + 0.8) nextHot.add(h.to);
+    }
+    nodes.forEach((el, k) => {
+      const on = nextHot.has(k);
+      if (on !== hot.has(k)) el.classList.toggle('hot', on);
+    });
+    hot = nextHot;
+    lines.forEach((el, k) => {
+      el.classList.toggle('lit', !!active && active.p === k && !active.res);
+      el.classList.toggle('lit-res', !!active && active.p === k && active.res);
+    });
+    if (active) {
+      const el = lines.get(active.p)!;
+      const len = lengths.get(active.p)!;
+      const u = ease((t - active.at) / active.dur);
+      layer.toggleAttribute('data-res', active.res);
+      dots.forEach((d, i) => {
+        const back = clamp(u - i * 0.07);
+        const pt = el.getPointAtLength((active!.dir > 0 ? back : 1 - back) * len);
+        d.style.left = `${pt.x}%`;
+        d.style.top = `${pt.y}%`;
+        d.style.opacity = String(clamp(1 - i * 0.28) * (u > 0.02 && u < 0.99 ? 1 : 0.5));
+      });
+    } else {
+      dots.forEach((d) => (d.style.opacity = '0'));
+    }
+    let text = current.caps[0].text;
+    for (const c of current.caps) if (t >= c.at) text = c.text;
+    if (cap && text !== lastCap) {
+      cap.textContent = text;
+      lastCap = text;
+    }
+    raf = requestAnimationFrame(tick);
+  };
+
+  /** Called from the scroll loop with the scene progress. */
+  setFlow = (p: number) => {
+    const want = p < 0.4 ? null : p < 0.62 ? provision : requests;
+    if (want !== current) {
+      current = want;
+      t0 = performance.now();
+      clear();
+    }
+    if (current && seen && !raf) raf = requestAnimationFrame(tick);
+  };
+  new IntersectionObserver(
+    ([e]) => {
+      seen = e.isIntersecting;
+      if (!seen) clear();
+      else if (current && !raf) raf = requestAnimationFrame(tick);
+    },
+    { threshold: 0.2 },
+  ).observe(viz);
 }
 
 let queued = false;
