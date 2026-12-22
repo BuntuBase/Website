@@ -1,7 +1,10 @@
 // Small rehype plugin for the docs:
 //  - a "#" link on h2/h3,
 //  - a scroll wrapper around tables,
-//  - blockquotes that start with **Note**, **Tip** or **Careful** become callouts.
+//  - blockquotes that start with **Note**, **Tip** or **Careful** become callouts,
+//  - site-absolute links (/docs/...) get the base path when the site is served from a sub-path.
+import { basePath } from './base.mjs';
+
 const el = (tagName, properties = {}, children = []) => ({ type: 'element', tagName, properties, children });
 const textOf = (n) => (n.type === 'text' ? n.value : (n.children ?? []).map(textOf).join(''));
 
@@ -33,6 +36,10 @@ function walk(node) {
       child.children.push(
         el('a', { class: 'anchor', href: `#${child.properties.id}`, 'aria-label': 'Link to this section' }, [{ type: 'text', value: '#' }]),
       );
+    }
+    if (basePath && child.tagName === 'a') {
+      const href = child.properties?.href;
+      if (typeof href === 'string' && href.startsWith('/') && !href.startsWith('//')) child.properties.href = basePath + href;
     }
     walk(child);
     if (child.tagName === 'table') return el('div', { class: 'table-wrap', tabindex: 0 }, [child]);

@@ -22,6 +22,19 @@ SITE_URL=https://example.com npm run build
 
 Without it the site still builds, but no sitemap or canonical tags are written.
 
+If the site is served from a sub-path (for example `https://buntubase.github.io/Website`), also set `BASE_PATH=/Website`. Links, assets, redirects and search all follow it.
+
+## Deploy to GitHub Pages
+
+`.github/workflows/deploy.yml` builds the site and publishes it on every push to `main` (or from the Actions tab with "Run workflow").
+
+One-time setup in the repository: **Settings > Pages > Build and deployment > Source: GitHub Actions**. Until that is set, the workflow stops at the "Configure Pages" step.
+
+The workflow reads the origin and base path from the Pages settings, so nothing else needs editing:
+
+- Default URL: `https://buntubase.github.io/Website/`, built with `BASE_PATH=/Website`.
+- Custom domain: add it under **Settings > Pages > Custom domain**, then re-run the workflow. The site is built for the domain root.
+
 ## Layout
 
 | Path | What lives there |
