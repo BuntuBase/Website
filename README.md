@@ -40,7 +40,7 @@ The workflow reads the origin and base path from the Pages settings, so nothing 
 | Path | What lives there |
 | --- | --- |
 | `src/pages/index.astro` | Landing page |
-| `src/scripts/home.ts` | Landing motion: scroll-linked hero, the pinned story, pointer parallax, tilt, reveal |
+| `src/scripts/home.ts` | Landing motion: the pinned story, reveal on scroll, tile spotlight |
 | `src/styles/` | `global.css` (tokens, header, code blocks, search), `home.css`, `docs.css` |
 | `src/content/docs/**` | Documentation, one Markdown file per page |
 | `src/lib/nav.ts` | Sidebar groups and page order. Add a page here after creating its file |
@@ -54,7 +54,8 @@ The workflow reads the origin and base path from the Pages settings, so nothing 
 The landing page is progressive: without JavaScript, or with `prefers-reduced-motion`, every section shows its final state and nothing is pinned.
 
 - The pinned story (`#how`) is driven by scroll position. Elements with `data-at=".4"` switch on when the section is 40% scrolled, and `.tl[data-type]` lines type themselves out over that range. Edit the timings in `src/pages/index.astro`.
-- Sections that stay dark in both themes carry the `night` class (`global.css` re-scopes the dark tokens for it). The header turns dark while it is over one.
+- The hero card is plain CSS. Its 16 second loop is generated as per-element keyframes in `src/pages/index.astro` (`hpCss`), so it runs without JavaScript, pauses on hover, and under `prefers-reduced-motion` the card simply shows the finished project. Edit the steps in the `provisioned` array.
+- Every section follows the light or dark theme. There are no sections that stay dark.
 - The only pointer effect is the soft spotlight on the feature tiles, and only on devices with a fine pointer. There is no parallax.
 
 ## Writing docs

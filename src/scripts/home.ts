@@ -30,9 +30,7 @@ if (reduce || !('IntersectionObserver' in window)) {
 
 /* ------------------------------------------------------------ scroll loop */
 const scene = document.querySelector<HTMLElement>('[data-scene]');
-const header = document.querySelector<HTMLElement>('.site-header');
 const bar = document.querySelector<HTMLElement>('.read-progress');
-const nightZones = Array.from(document.querySelectorAll<HTMLElement>('.night'));
 
 type Typed = { line: HTMLElement; tx: HTMLElement; full: string; at: number; len: number };
 let typed: Typed[] = [];
@@ -82,14 +80,6 @@ function frame() {
   if (bar) {
     const max = root.scrollHeight - innerHeight;
     bar.style.transform = `scaleX(${max > 0 ? clamp(y / max).toFixed(4) : 0})`;
-  }
-  if (header) {
-    const probe = 30;
-    const over = nightZones.some((z) => {
-      const r = z.getBoundingClientRect();
-      return r.top <= probe && r.bottom > probe;
-    });
-    header.toggleAttribute('data-night', over);
   }
   updateScene();
 }
