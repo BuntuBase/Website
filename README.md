@@ -46,7 +46,7 @@ The workflow reads the origin and base path from the Pages settings, so nothing 
 | `src/lib/nav.ts` | Sidebar groups and page order. Add a page here after creating its file |
 | `src/lib/site.ts` | Name, tagline, GitHub and npm URLs, SDK version, install command |
 | `src/lib/*.mjs` | Shiki themes, code block wrapper (copy button, titles), and the rehype plugin for heading anchors, table scrolling and callouts |
-| `src/assets/screens/` | Dashboard screenshots (light theme), optimized to WebP at build time |
+| `src/assets/screens/` | Dashboard screenshots, one per page and theme (`name.png` and `name-dark.png`), optimized to WebP at build time |
 | `public/brand/` | Logo and wordmark SVGs |
 
 ## Landing page motion
@@ -83,4 +83,4 @@ BuntuBase is free. Do not add pricing, plan or upgrade copy.
 ## Things to revisit
 
 - The BuntuBase repository and its container image are currently private, so links such as "View on GitHub" and the `docker login ghcr.io` note only work for organisation members. Adjust them when the repository goes public.
-- The dashboard screenshots are light-only and are shown in both site themes.
+- Every dashboard screenshot exists twice, shot in the dashboard's own light and dark theme (not a CSS filter). The tour renders both and the site theme picks one with `data-theme`; without JavaScript the light one shows. Retake both sets together from the same sample data so they match, 1600x1000, and keep the file names.

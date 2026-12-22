@@ -13,6 +13,14 @@ import storage from '../assets/screens/storage.png';
 import functions from '../assets/screens/edge-functions.png';
 import backups from '../assets/screens/backups.png';
 import mcp from '../assets/screens/mcp.png';
+import tableEditorDark from '../assets/screens/table-editor-dark.png';
+import sqlEditorDark from '../assets/screens/sql-editor-dark.png';
+import schemaDark from '../assets/screens/schema-visualizer-dark.png';
+import authUsersDark from '../assets/screens/auth-users-dark.png';
+import storageDark from '../assets/screens/storage-dark.png';
+import functionsDark from '../assets/screens/edge-functions-dark.png';
+import backupsDark from '../assets/screens/backups-dark.png';
+import mcpDark from '../assets/screens/mcp-dark.png';
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const doc = (p: string) => `${base}/docs/${p}/`;
@@ -30,14 +38,14 @@ const services = [
 ];
 
 const screens = [
-  { key: 'table', label: 'Table Editor', img: tableEditor, text: 'Browse and edit rows, with the RLS status of each table.' },
-  { key: 'sql', label: 'SQL Editor', img: sqlEditor, text: 'Saved queries, transactions and a result grid you can export.' },
-  { key: 'schema', label: 'Schema Visualizer', img: schema, text: 'How tables relate through foreign keys.' },
-  { key: 'auth', label: 'Authentication', img: authUsers, text: 'The people who sign in to your app.' },
-  { key: 'storage', label: 'Storage', img: storage, text: 'Folders and files, on the platform storage or your own S3.' },
-  { key: 'functions', label: 'Edge Functions', img: functions, text: 'Edit, test and deploy in the browser.' },
-  { key: 'backups', label: 'Backups', img: backups, text: 'Schedules, restore and point in time recovery.' },
-  { key: 'mcp', label: 'MCP', img: mcp, text: 'Tools for AI agents, generated from your project.' },
+  { key: 'table', label: 'Table Editor', img: tableEditor, dark: tableEditorDark, text: 'Browse and edit rows, with the RLS status of each table.' },
+  { key: 'sql', label: 'SQL Editor', img: sqlEditor, dark: sqlEditorDark, text: 'Saved queries, transactions and a result grid you can export.' },
+  { key: 'schema', label: 'Schema Visualizer', img: schema, dark: schemaDark, text: 'How tables relate through foreign keys.' },
+  { key: 'auth', label: 'Authentication', img: authUsers, dark: authUsersDark, text: 'The people who sign in to your app.' },
+  { key: 'storage', label: 'Storage', img: storage, dark: storageDark, text: 'Folders and files, on the platform storage or your own S3.' },
+  { key: 'functions', label: 'Edge Functions', img: functions, dark: functionsDark, text: 'Edit, test and deploy in the browser.' },
+  { key: 'backups', label: 'Backups', img: backups, dark: backupsDark, text: 'Schedules, restore and point in time recovery.' },
+  { key: 'mcp', label: 'MCP', img: mcp, dark: mcpDark, text: 'Tools for AI agents, generated from your project.' },
 ];
 
 const callers = [
@@ -555,20 +563,26 @@ npx buntubase functions deploy</code></pre>
           ))}
         </div>
         <div class="tour-stage">
-          {screens.map((s, i) => (
+          {screens.map((s) => (
             <figure class="frame tour-shot" data-shot={s.key}>
               <div class="device-bar" aria-hidden="true">
                 <i></i><i></i><i></i>
                 <span class="mono">base.example.com/projects/k3x9&hellip;</span>
               </div>
-              <Image
-                src={s.img}
-                alt={`${s.label}: ${s.text}`}
-                widths={[720, 1200, 1600]}
-                sizes="(min-width: 1250px) 960px, 100vw"
-                loading={i === 0 ? 'eager' : 'lazy'}
-                format="webp"
-              />
+              {[
+                { theme: 'light', src: s.img },
+                { theme: 'dark', src: s.dark },
+              ].map((v) => (
+                <Image
+                  class={`shot shot-${v.theme}`}
+                  src={v.src}
+                  alt={`${s.label}: ${s.text}`}
+                  widths={[720, 1200, 1600]}
+                  sizes="(min-width: 1250px) 960px, 100vw"
+                  loading="lazy"
+                  format="webp"
+                />
+              ))}
               <figcaption>{s.text}</figcaption>
             </figure>
           ))}

@@ -1530,6 +1530,29 @@ ul.plain li::marker {
 .tour-shot img {
   display: block;
 }
+/* Each page is shot twice, once per theme of the dashboard; the site theme picks one. */
+.tour-shot .shot-dark,
+[data-theme='dark'] .tour-shot .shot-light {
+  display: none;
+}
+[data-theme='dark'] .tour-shot .shot-dark {
+  display: block;
+}
+[data-theme='dark'] .tour-shot {
+  background: #0a0a0a;
+}
+[data-theme='dark'] .tour-shot .device-bar {
+  background: #121212;
+  border-bottom-color: #262626;
+}
+[data-theme='dark'] .tour-shot .device-bar i {
+  background: #2e2e2e;
+}
+[data-theme='dark'] .tour-shot .device-bar span {
+  background: #0a0a0a;
+  border-color: #262626;
+  color: #8a8a8a;
+}
 .tour-shot .device-bar {
   display: flex;
 }
