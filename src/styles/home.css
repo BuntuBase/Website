@@ -347,12 +347,7 @@ ul.plain li::marker {
   position: relative;
   isolation: isolate;
   margin-top: calc(var(--header-h) * -1);
-  padding-top: calc(var(--header-h) + 5rem);
-  height: 100vh;
-  height: 100svh;
-  min-height: 52rem;
-  display: flex;
-  flex-direction: column;
+  padding-top: calc(var(--header-h) + 3.75rem);
   overflow: hidden;
   text-align: center;
 }
@@ -413,8 +408,8 @@ ul.plain li::marker {
   }
 }
 .hero-lead {
-  margin: 1.5rem auto 0;
-  max-width: 38rem;
+  margin: 1.4rem auto 0;
+  max-width: 42rem;
 }
 .hero-actions {
   display: flex;
@@ -441,13 +436,12 @@ ul.plain li::marker {
   box-shadow: 0 10px 30px -10px rgba(99, 102, 241, 0.8);
 }
 
-/* the dashboard fills the rest of the first screen and fades into the next section */
+/* the dashboard continues below the fold and fades into the next section */
 .hero-shot {
   position: relative;
-  flex: 1 1 0;
-  min-height: 14rem;
   width: min(72rem, calc(100% - 3rem));
-  margin: 3.2rem auto 0;
+  max-height: 40rem;
+  margin: 2.6rem auto 0;
   overflow: hidden;
   text-align: left;
   background: #fff;
@@ -455,13 +449,39 @@ ul.plain li::marker {
   border-bottom: 0;
   border-radius: 14px 14px 0 0;
   box-shadow: 0 -10px 80px -10px rgba(99, 102, 241, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.04);
-  -webkit-mask-image: linear-gradient(to bottom, #000 72%, transparent);
-  mask-image: linear-gradient(to bottom, #000 72%, transparent);
+  -webkit-mask-image: linear-gradient(to bottom, #000 82%, transparent);
+  mask-image: linear-gradient(to bottom, #000 82%, transparent);
 }
+.hero-shot {
+  background: #0c1328;
+  border-color: rgba(255, 255, 255, 0.14);
+}
+/* The screenshots are of the light theme. Inverting them gives a close match to the dark one on this dark page. */
 .hero-shot img {
   display: block;
   width: 100%;
   height: auto;
+  filter: invert(1) hue-rotate(180deg) saturate(0.85) brightness(0.92) contrast(1.05);
+}
+.hero-shot::after {
+  content: '';
+  position: absolute;
+  inset: 2rem 0 0;
+  background: #0c1328;
+  mix-blend-mode: lighten;
+  pointer-events: none;
+}
+.hero-shot .device-bar {
+  background: #121a33;
+  border-bottom-color: rgba(255, 255, 255, 0.08);
+}
+.hero-shot .device-bar i {
+  background: #2a3557;
+}
+.hero-shot .device-bar span {
+  background: #0b1020;
+  border-color: rgba(255, 255, 255, 0.1);
+  color: #8d98b5;
 }
 .device-bar {
   display: flex;
@@ -1407,7 +1427,7 @@ ul.plain li::marker {
   .hero-shot {
     margin-top: 2.25rem;
     width: calc(100% - 1.5rem);
-    min-height: 12rem;
+    max-height: 24rem;
   }
   .bento {
     grid-template-columns: minmax(0, 1fr);
