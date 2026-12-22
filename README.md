@@ -54,7 +54,7 @@ The workflow reads the origin and base path from the Pages settings, so nothing 
 The landing page is progressive: without JavaScript, or with `prefers-reduced-motion`, every section shows its final state and nothing is pinned.
 
 - The pinned story (`#how`) is driven by scroll position. Elements with `data-at=".4"` switch on when the section is 40% scrolled, and `.tl[data-type]` lines type themselves out over that range. Edit the timings in `src/pages/index.astro`.
-- The hero card is plain CSS. Its 16 second loop is generated as per-element keyframes in `src/pages/index.astro` (`hpCss`), so it runs without JavaScript, pauses on hover, and under `prefers-reduced-motion` the card simply shows the finished project. Edit the steps in the `provisioned` array.
+- The hero is a grid of project tiles in plain CSS. Each tile loops on its own offset (`--d` is set per tile in `src/pages/index.astro`), shows "creating" for a moment, then flashes ready. It runs without JavaScript, pauses on hover, and under `prefers-reduced-motion` every tile just shows ready. Edit the names in `fleetNames`.
 - Every section follows the light or dark theme. There are no sections that stay dark.
 - The only pointer effect is the soft spotlight on the feature tiles, and only on devices with a fine pointer. There is no parallax.
 

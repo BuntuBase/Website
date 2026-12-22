@@ -124,59 +124,22 @@ const tabCss =
     )
     .join('');
 
-// What a new project gets, in the order the hero card checks it off.
-const provisioned = [
-  { name: 'Postgres database', detail: 'bb_k3x9mqpz\u2026' },
-  { name: 'REST API', detail: '/v1/project/rest' },
-  { name: 'Auth', detail: '/v1/project/auth' },
-  { name: 'Storage', detail: '/v1/project/storage' },
-  { name: 'Realtime', detail: '/v1/project/realtime' },
-  { name: 'Edge Functions', detail: '/v1/projects/{ref}/functions' },
-  { name: 'MCP server', detail: '/v1/projects/{ref}/mcp' },
+// Projects in the hero. Each tile is one project with its own database; the refs only need to look real.
+const fleetNames = [
+  'Storefront', 'Blog', 'Internal tools', 'Mobile app', 'Waitlist', 'Forum', 'Podcast', 'Helpdesk', 'Booking', 'Directory',
+  'Newsletter', 'Wiki', 'Tracker', 'Survey', 'Gallery', 'Quiz', 'Jobs', 'Events', 'Recipes', 'Lab',
+  'Docs', 'Admin', 'Portal', 'Notes', 'Library', 'Marketplace', 'Atlas', 'Changelog', 'Feedback', 'Roadmap',
+  'Studio', 'Courses', 'Reviews', 'Classifieds', 'Roster', 'Inventory', 'Planner', 'Journal', 'Status page', 'Playground',
 ];
-
-// One 16 second loop, written as per-element keyframes so it runs without JavaScript.
-// Percentages are positions in the loop. The resting styles are the finished project,
-// so reduced motion (which skips all of this) shows the final state.
-const hpCss = (() => {
-  const T0 = 11; // first row starts working
-  const STEP = 5.2; // time each row spends working
-  const done = T0 + provisioned.length * STEP; // everything ready
-  const SHOW_END = 91; // the card starts to leave
-  const RESET = 96.9; // invisible reset point
-  const n = (v: number) => +v.toFixed(2);
-  const out: string[] = [];
-  out.push(
-    `.hp-card{animation:hp-card 16s linear infinite}` +
-      `.hp-back{animation:hp-back 16s linear infinite}` +
-      `.hp-wait{animation:hp-wait 16s linear infinite}` +
-      `.hp-ok{animation:hp-ok 16s linear infinite}` +
-      `.hp-keys{animation:hp-keys 16s linear infinite}` +
-      `.hp:hover *,.hp:hover *::after{animation-play-state:paused}`,
-  );
-  out.push(
-    `@keyframes hp-card{0%{opacity:0;transform:translateY(18px)}3.5%{opacity:1;transform:none}${SHOW_END}%{opacity:1;transform:none}96%{opacity:0;transform:translateY(-6px)}100%{opacity:0;transform:translateY(18px)}}` +
-      `@keyframes hp-back{0%,2%{opacity:0}6.5%{opacity:1}${SHOW_END}%{opacity:1}96%{opacity:0}100%{opacity:0}}` +
-      `@keyframes hp-wait{0%,3%{opacity:0}5%{opacity:1}${n(done)}%{opacity:1}${n(done + 1.2)}%{opacity:0}100%{opacity:0}}` +
-      `@keyframes hp-ok{0%,${n(done)}%{opacity:0;transform:scale(.88)}${n(done + 1.4)}%{opacity:1;transform:none}${RESET}%{opacity:1;transform:none}97%{opacity:0}100%{opacity:0}}` +
-      `@keyframes hp-keys{0%,${n(done)}%{opacity:.42}${n(done + 2.4)}%{opacity:1}${RESET}%{opacity:1}97%{opacity:.42}100%{opacity:.42}}`,
-  );
-  provisioned.forEach((_, i) => {
-    const w = T0 + i * STEP;
-    const d = w + STEP;
-    const li = `.hp-steps li:nth-child(${i + 1})`;
-    out.push(
-      `${li}{animation:hp-li${i} 16s linear infinite}` +
-        `${li} .chk i{animation:hp-ck${i} 16s linear infinite}` +
-        `${li} .chk::after{animation:hp-spin .8s linear infinite,hp-sp${i} 16s linear infinite}` +
-        `@keyframes hp-li${i}{0%,${n(w - 1)}%{opacity:.42}${n(w)}%{opacity:1}${RESET}%{opacity:1}97%{opacity:.42}100%{opacity:.42}}` +
-        `@keyframes hp-ck${i}{0%,${n(d - 0.4)}%{opacity:0;transform:scale(.4)}${n(d + 0.6)}%{opacity:1;transform:none}${RESET}%{opacity:1;transform:none}97%{opacity:0;transform:scale(.4)}100%{opacity:0}}` +
-        `@keyframes hp-sp${i}{0%,${n(w - 0.4)}%{opacity:0}${n(w)}%{opacity:1}${n(d - 0.4)}%{opacity:1}${n(d)}%{opacity:0}100%{opacity:0}}`,
-    );
-  });
-  out.push(`@keyframes hp-spin{to{transform:rotate(360deg)}}`);
-  return `@media (prefers-reduced-motion:no-preference){${out.join('')}}`;
-})();
+const refChars = 'abcdefghjkmnpqrstvwxz23456789';
+let seed = 7;
+const rand = () => ((seed = (seed * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff);
+const fleet = fleetNames.slice(0, 35).map((name, i) => ({
+  name,
+  ref: Array.from({ length: 4 }, () => refChars[Math.floor(rand() * refChars.length)]).join(''),
+  // spread the tiles over the 26 second loop so only a few are being created at any moment
+  delay: -(((i * 7919) % 2600) / 100).toFixed(2),
+}));
 
 const rlsNote: Record<string, string> = {
   ann: '2 of 4 rows are visible',
@@ -187,7 +150,7 @@ const rlsNote: Record<string, string> = {
 ---
 
 <Base title="BuntuBase" description="A free, MIT-licensed Backend-as-a-Service you host yourself. Postgres, auth, storage, realtime, Edge Functions and an MCP server for every project, behind one dashboard and one Rust binary.">
-  <style is:inline set:html={tabCss + hpCss}></style>
+  <style is:inline set:html={tabCss}></style>
   <div class="read-progress" aria-hidden="true"></div>
   <main id="main">
     <!-- hero -->
@@ -214,41 +177,25 @@ const rlsNote: Record<string, string> = {
           <p class="hero-note">Runs on any Linux host with Docker Compose v2. Free, under the MIT license.</p>
         </div>
 
-        <figure class="hp">
-          <div class="hp-stack">
-            <div class="hp-back" aria-hidden="true"><span>Internal tools</span><span>bb_p7m2&hellip;</span></div>
-            <div class="hp-back b2" aria-hidden="true"><span>Blog</span><span>bb_q4n1&hellip;</span></div>
-            <div class="hp-card">
-              <div class="hp-head">
-                <span class="hp-logo" aria-hidden="true">S</span>
-                <div>
-                  <b>Storefront</b>
-                  <span class="mono">k3x9mqpz&hellip;</span>
+        <div class="fleet-box">
+          <div class="fleet" aria-hidden="true">
+            {
+              fleet.map((c) => (
+                <div class="fc" style={`--d:${c.delay}s`}>
+                  <i />
+                  <b>{c.name}</b>
+                  <code>
+                    <span class="ref">bb_{c.ref}&hellip;</span>
+                    <span class="mk">creating&hellip;</span>
+                  </code>
                 </div>
-                <span class="hp-pill hp-wait" aria-hidden="true"><i></i>Provisioning</span>
-                <span class="hp-pill hp-ok"><i></i>Ready</span>
-              </div>
-              <ul class="hp-steps">
-                {
-                  provisioned.map((step) => (
-                    <li>
-                      <span class="chk" aria-hidden="true">
-                        <i><Icon name="check" /></i>
-                      </span>
-                      <b>{step.name}</b>
-                      <code>{step.detail}</code>
-                    </li>
-                  ))
-                }
-              </ul>
-              <div class="hp-keys">
-                <div><span>Public key</span><code>bb_pk_&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;</code></div>
-                <div><span>Private key</span><code>bb_sk_&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;</code></div>
-              </div>
-            </div>
+              ))
+            }
           </div>
-          <figcaption class="hp-cap">Creating a project sets all of this up.<span class="hp-pause"> Hover to pause.</span></figcaption>
-        </figure>
+          <p class="fleet-cap">
+            Each tile is a project with its own Postgres database, auth, storage and API.<span class="fleet-pause"> Hover to pause.</span>
+          </p>
+        </div>
       </div>
     </section>
 
