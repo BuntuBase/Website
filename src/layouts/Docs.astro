@@ -59,6 +59,49 @@ const editUrl = `https://github.com/BuntuBase/Website/edit/main/${file}`;
         ))}
       </nav>
     </aside>
+    <script is:inline>
+      // Keep the sidebar where the reader left it, and make sure the current page is in view.
+      // This runs before the first paint, so the list never jumps.
+      (function () {
+        var side = document.getElementById('docs-side');
+        if (!side) return;
+        var KEY = 'bb-docs-side';
+        function place(useSaved) {
+          if (!side.clientHeight) return;
+          var cur = side.querySelector('a[aria-current="page"]');
+          if (useSaved) {
+            try {
+              var saved = parseInt(sessionStorage.getItem(KEY), 10);
+              if (saved >= 0) side.scrollTop = saved;
+            } catch (e) {}
+          }
+          if (!cur) return;
+          var top = cur.offsetTop;
+          var bottom = top + cur.offsetHeight;
+          var pad = 56;
+          if (top < side.scrollTop + pad || bottom > side.scrollTop + side.clientHeight - pad) {
+            side.scrollTop = top - (side.clientHeight - cur.offsetHeight) / 2;
+          }
+        }
+        window.bbSidePlace = place;
+        place(true);
+        var queued = false;
+        side.addEventListener(
+          'scroll',
+          function () {
+            if (queued) return;
+            queued = true;
+            requestAnimationFrame(function () {
+              queued = false;
+              try {
+                sessionStorage.setItem(KEY, String(side.scrollTop));
+              } catch (e) {}
+            });
+          },
+          { passive: true },
+        );
+      })();
+    </script>
     <div class="docs-scrim" data-docs-scrim hidden></div>
 
     <main id="main" class="docs-main">
@@ -103,6 +146,7 @@ const editUrl = `https://github.com/BuntuBase/Website/edit/main/${file}`;
       if (scrim) scrim.hidden = !open;
       btn?.setAttribute('aria-expanded', String(open));
       document.body.style.overflow = open ? 'hidden' : '';
+      if (open) (window as unknown as { bbSidePlace?: (saved: boolean) => void }).bbSidePlace?.(false);
     }
     btn?.addEventListener('click', () => setOpen(!side?.hasAttribute('data-open')));
     scrim?.addEventListener('click', () => setOpen(false));
