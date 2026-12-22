@@ -1,0 +1,54 @@
+---
+import Logo from './Logo.astro';
+import Icon from './Icon.astro';
+import { site } from '../lib/site';
+interface Props {
+  section?: 'docs' | 'sdk' | 'cli' | 'api' | 'about';
+  wide?: boolean;
+}
+const { section, wide = false } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const links = [
+  { key: 'docs', label: 'Docs', href: `${base}/docs/introduction/` },
+  { key: 'sdk', label: 'SDK', href: `${base}/docs/sdk/overview/` },
+  { key: 'cli', label: 'CLI', href: `${base}/docs/cli/overview/` },
+  { key: 'api', label: 'API', href: `${base}/docs/api/overview/` },
+];
+---
+<header class="site-header">
+  <div class={`${wide ? 'wrap-wide' : 'wrap'} bar`}>
+    <slot name="before" />
+    <Logo />
+    <nav class="site-nav" aria-label="Main">
+      {links.map((l) => <a href={l.href} aria-current={section === l.key ? 'page' : undefined}>{l.label}</a>)}
+    </nav>
+    <div class="header-tools">
+      <a class="mobile-docs" href={`${base}/docs/introduction/`}>Docs</a>
+      <button class="search-open" type="button" data-search-open aria-label="Search the docs">
+        <Icon name="search" />
+        <span>Search</span>
+        <kbd>/</kbd>
+      </button>
+      <a class="icon-btn" href={site.github} aria-label="BuntuBase on GitHub"><Icon name="github" /></a>
+      <button class="icon-btn theme-toggle" type="button" data-theme-toggle aria-label="Toggle color theme">
+        <Icon name="sun" class="sun" />
+        <Icon name="moon" class="moon" />
+      </button>
+    </div>
+  </div>
+</header>
+<style>
+  .mobile-docs {
+    display: none;
+    font-weight: 560;
+    font-size: 0.95rem;
+    color: var(--ink);
+    text-decoration: none;
+    padding: 0 0.6rem;
+  }
+  @media (max-width: 860px) {
+    .mobile-docs {
+      display: inline;
+    }
+  }
+</style>

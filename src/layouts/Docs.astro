@@ -1,0 +1,127 @@
+---
+import { getCollection } from 'astro:content';
+import Base from './Base.astro';
+import Icon from '../components/Icon.astro';
+import { nav, order } from '../lib/nav';
+import { site } from '../lib/site';
+import '../styles/docs.css';
+
+interface Props {
+  id: string;
+  file: string;
+  title: string;
+  description: string;
+  headings: { depth: number; slug: string; text: string }[];
+}
+const { id, file, title, description, headings } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+
+const entries = await getCollection('docs');
+const byId = new Map(entries.map((e) => [e.id, e]));
+const label = (slug: string) => byId.get(slug)?.data.short ?? byId.get(slug)?.data.title ?? slug;
+const href = (slug: string) => `${base}/docs/${slug}/`;
+
+const idx = order.indexOf(id);
+const prev = idx > 0 ? order[idx - 1] : undefined;
+const next = idx >= 0 && idx < order.length - 1 ? order[idx + 1] : undefined;
+const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
+const section = id.startsWith('sdk/') ? 'sdk' : id.startsWith('cli/') ? 'cli' : id.startsWith('api/') ? 'api' : 'docs';
+const editUrl = `https://github.com/BuntuBase/Website/edit/main/${file}`;
+---
+<Base title={title} description={description} section={section} wide>
+  <div class="docs-bar">
+    <div class="wrap-wide docs-bar-in">
+      <button type="button" class="menu-toggle" data-docs-menu aria-expanded="false" aria-controls="docs-side">
+        <Icon name="menu" /> <span>Menu</span>
+      </button>
+      <span class="docs-bar-title">{title}</span>
+    </div>
+  </div>
+
+  <div class="wrap-wide docs-shell">
+    <aside class="docs-side" id="docs-side" aria-label="Documentation">
+      <nav>
+        {nav.map((group) => (
+          <section>
+            <h2>{group.title}</h2>
+            <ul>
+              {group.items.map((item) =>
+                typeof item === 'string' ? (
+                  <li>
+                    <a href={href(item)} aria-current={item === id ? 'page' : undefined}>{label(item)}</a>
+                  </li>
+                ) : (
+                  <li class="side-heading">{item.heading}</li>
+                ),
+              )}
+            </ul>
+          </section>
+        ))}
+      </nav>
+    </aside>
+    <div class="docs-scrim" data-docs-scrim hidden></div>
+
+    <main id="main" class="docs-main">
+      <article class="prose" data-pagefind-body>
+        <header class="prose-head">
+          <h1 data-pagefind-meta="title">{title}</h1>
+          <p class="prose-desc">{description}</p>
+        </header>
+        <slot />
+      </article>
+
+      <nav class="pager" aria-label="Previous and next pages">
+        {prev ? (
+          <a href={href(prev)} rel="prev"><small>Previous</small><span>{label(prev)}</span></a>
+        ) : <span />}
+        {next ? (
+          <a href={href(next)} rel="next" class="next"><small>Next</small><span>{label(next)}</span></a>
+        ) : <span />}
+      </nav>
+      <p class="edit-link"><a href={editUrl}>Edit this page on GitHub</a></p>
+    </main>
+
+    <aside class="docs-toc" aria-label="On this page">
+      {toc.length > 0 && (
+        <>
+          <h2>On this page</h2>
+          <ul>
+            {toc.map((h) => (
+              <li class={h.depth === 3 ? 'sub' : undefined}><a href={`#${h.slug}`}>{h.text}</a></li>
+            ))}
+          </ul>
+        </>
+      )}
+    </aside>
+  </div>
+  <script>
+    const side = document.getElementById('docs-side');
+    const scrim = document.querySelector<HTMLElement>('[data-docs-scrim]');
+    const btn = document.querySelector<HTMLButtonElement>('[data-docs-menu]');
+    function setOpen(open: boolean) {
+      side?.toggleAttribute('data-open', open);
+      if (scrim) scrim.hidden = !open;
+      btn?.setAttribute('aria-expanded', String(open));
+      document.body.style.overflow = open ? 'hidden' : '';
+    }
+    btn?.addEventListener('click', () => setOpen(!side?.hasAttribute('data-open')));
+    scrim?.addEventListener('click', () => setOpen(false));
+    side?.addEventListener('click', (e) => {
+      if ((e.target as Element).closest('a')) setOpen(false);
+    });
+    document.addEventListener('keydown', (e) => e.key === 'Escape' && setOpen(false));
+
+    // Highlight the heading that is being read in "On this page".
+    const links = [...document.querySelectorAll<HTMLAnchorElement>('.docs-toc a')];
+    const targets = links.map((a) => document.getElementById(decodeURIComponent(a.hash.slice(1)))).filter(Boolean) as HTMLElement[];
+    if (targets.length) {
+      const setCurrent = () => {
+        let current = targets[0];
+        for (const t of targets) if (t.getBoundingClientRect().top <= 120) current = t;
+        links.forEach((a) => a.toggleAttribute('aria-current', a.hash === '#' + current.id));
+      };
+      addEventListener('scroll', setCurrent, { passive: true });
+      setCurrent();
+    }
+  </script>
+</Base>

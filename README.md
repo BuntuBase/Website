@@ -1,0 +1,62 @@
+# BuntuBase website
+
+The landing page and documentation for [BuntuBase](https://github.com/BuntuBase/BuntuBase), a free, MIT-licensed, self-hosted Backend-as-a-Service. Built with [Astro](https://astro.build). The docs use a custom theme rather than Starlight, with [Pagefind](https://pagefind.app) for search.
+
+## Run it
+
+Requires Node 22.23.4 or newer.
+
+```sh
+npm install
+npm run dev        # http://localhost:4321
+npm run build      # astro build, then pagefind indexes dist/
+npm run preview    # serve dist/ (search only works against a build)
+npm run check      # astro check
+```
+
+Set `SITE_URL` at build time to emit canonical URLs and a sitemap:
+
+```sh
+SITE_URL=https://example.com npm run build
+```
+
+Without it the site still builds, but no sitemap or canonical tags are written.
+
+## Layout
+
+| Path | What lives there |
+| --- | --- |
+| `src/pages/index.astro` | Landing page |
+| `src/styles/` | `global.css` (tokens, header, code blocks, search), `home.css`, `docs.css` |
+| `src/content/docs/**` | Documentation, one Markdown file per page |
+| `src/lib/nav.ts` | Sidebar groups and page order. Add a page here after creating its file |
+| `src/lib/site.ts` | Name, tagline, GitHub and npm URLs, SDK version, install command |
+| `src/lib/*.mjs` | Shiki themes, code block wrapper (copy button, titles), and the rehype plugin for heading anchors, table scrolling and callouts |
+| `src/assets/screens/` | Dashboard screenshots (light theme), optimized to WebP at build time |
+| `public/brand/` | Logo and wordmark SVGs |
+
+## Writing docs
+
+Each page is a Markdown file with front matter:
+
+```md
+---
+title: Edge Functions
+description: One sentence, used for the page header and search.
+---
+```
+
+- Code fences can carry a title: ` ```ts title="buntubase/functions/hello/index.ts" `.
+- A blockquote that starts with **Note**, **Tip** or **Careful** renders as a callout.
+- Internal links use absolute paths such as `/docs/guides/storage/`.
+
+## Content sources
+
+The reference pages were adapted from the BuntuBase repository (`README.md`, `docs/INSTALL.md`, `docs/API.md`, `docs/UPGRADE-POSTGRES.md` and the SDK README). They are copies and do not sync automatically. When the product changes, update the matching page here.
+
+BuntuBase is free. Do not add pricing, plan or upgrade copy.
+
+## Things to revisit
+
+- The BuntuBase repository and its container image are currently private, so links such as "View on GitHub" and the `docker login ghcr.io` note only work for organisation members. Adjust them when the repository goes public.
+- The dashboard screenshots are light-only and are shown in both site themes.

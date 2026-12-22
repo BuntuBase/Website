@@ -1,0 +1,14 @@
+---
+import Icon from './Icon.astro';
+---
+<dialog class="palette" id="search-palette" aria-label="Search the docs">
+  <div class="palette-box">
+    <div class="palette-input">
+      <Icon name="search" />
+      <input type="search" id="search-input" placeholder="Search the docs" autocomplete="off" spellcheck="false" aria-controls="search-results" />
+      <kbd>esc</kbd>
+    </div>
+    <ul class="palette-results" id="search-results" role="listbox"></ul>
+    <p class="palette-empty" id="search-empty" hidden></p>
+  </div>
+</dialog>

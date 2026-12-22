@@ -1,0 +1,499 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import { site } from '../lib/site';
+import '../styles/home.css';
+
+import overview from '../assets/screens/overview.png';
+import tableEditor from '../assets/screens/table-editor.png';
+import sqlEditor from '../assets/screens/sql-editor.png';
+import schema from '../assets/screens/schema-visualizer.png';
+import authUsers from '../assets/screens/auth-users.png';
+import storage from '../assets/screens/storage.png';
+import functions from '../assets/screens/edge-functions.png';
+import backups from '../assets/screens/backups.png';
+import mcp from '../assets/screens/mcp.png';
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const doc = (p: string) => `${base}/docs/${p}/`;
+
+const services = [
+  { name: 'app', role: 'Dashboard and every API, on :8000' },
+  { name: 'worker', role: 'Creates and drops project databases' },
+  { name: 'scheduler', role: 'Scheduled backups and housekeeping' },
+  { name: 'functions-runner', role: 'Runs Edge Functions in a sandbox' },
+  { name: 'postgres', role: 'Control database, plus one per project' },
+  { name: 'redis', role: 'Cache, rate limits, queue, realtime' },
+  { name: 'rustfs', role: 'S3-compatible storage for files and backups' },
+  { name: 'migrate', role: 'Applies migrations', exits: true },
+  { name: 'init', role: 'Creates passwords on first start', exits: true },
+];
+
+const catalog = [
+  {
+    name: 'Database',
+    text: 'REST over your tables and views, with filters, embedded relations and RPC. Each request runs as the caller\u2019s Postgres role, so row level security decides what they see.',
+    path: '/v1/project/rest',
+    href: doc('guides/database'),
+  },
+  {
+    name: 'Auth',
+    text: 'Email and password, magic links, passkeys, anonymous sign in, 18 social providers and any OIDC issuer. Multi-factor, auth hooks, and an OAuth server of its own.',
+    path: '/v1/project/auth',
+    href: doc('guides/authentication'),
+  },
+  {
+    name: 'Storage',
+    text: 'Public and private buckets governed by RLS policies, signed URLs, image transforms and resumable uploads. On the bundled RustFS or your own S3.',
+    path: '/v1/project/storage',
+    href: doc('guides/storage'),
+  },
+  {
+    name: 'Realtime',
+    text: 'Broadcast, presence and a Postgres change feed that follows row level security. The SDK reconnects and resubscribes by itself.',
+    path: '/v1/project/realtime',
+    href: doc('guides/realtime'),
+  },
+  {
+    name: 'Edge Functions',
+    text: 'TypeScript on Bun, one sandboxed process per call, with versions, rollback and encrypted secrets.',
+    path: '/v1/projects/{ref}/functions/{name}',
+    href: doc('guides/edge-functions'),
+  },
+  {
+    name: 'Backups',
+    text: 'Scheduled dumps, restore in place or into a new project, and point in time recovery with WAL-G.',
+    path: 'Database > Backups',
+    href: doc('guides/backups'),
+  },
+  {
+    name: 'MCP',
+    text: 'A Model Context Protocol server whose tools are generated from your tables, functions and Edge Functions.',
+    path: '/v1/projects/{ref}/mcp',
+    href: doc('guides/mcp'),
+  },
+];
+
+const screens = [
+  { key: 'table', label: 'Table Editor', img: tableEditor, text: 'Browse and edit rows, with the RLS status of each table.' },
+  { key: 'sql', label: 'SQL Editor', img: sqlEditor, text: 'Saved queries, transactions and a result grid you can export.' },
+  { key: 'schema', label: 'Schema Visualizer', img: schema, text: 'How tables relate through foreign keys.' },
+  { key: 'auth', label: 'Authentication', img: authUsers, text: 'The people who sign in to your app.' },
+  { key: 'storage', label: 'Storage', img: storage, text: 'Folders and files, on the platform storage or your own S3.' },
+  { key: 'functions', label: 'Edge Functions', img: functions, text: 'Edit, test and deploy in the browser.' },
+  { key: 'backups', label: 'Backups', img: backups, text: 'Schedules, restore and point in time recovery.' },
+  { key: 'mcp', label: 'MCP', img: mcp, text: 'Tools for AI agents, generated from your project.' },
+];
+
+const callers = [
+  {
+    key: 'ann',
+    label: 'Ann',
+    hint: 'signed in',
+    headers: ['apikey: <anon key>', 'authorization: Bearer <Ann\u2019s access token>'],
+    role: 'bb_<ref>_authenticated',
+    claim: 'auth.uid() is Ann',
+    rows: [
+      { id: 1, title: 'Buy milk' },
+      { id: 2, title: 'Book flights' },
+    ],
+  },
+  {
+    key: 'bo',
+    label: 'Bo',
+    hint: 'signed in',
+    headers: ['apikey: <anon key>', 'authorization: Bearer <Bo\u2019s access token>'],
+    role: 'bb_<ref>_authenticated',
+    claim: 'auth.uid() is Bo',
+    rows: [
+      { id: 3, title: 'Renew passport' },
+      { id: 4, title: 'Pay rent' },
+    ],
+  },
+  {
+    key: 'anon',
+    label: 'Visitor',
+    hint: 'anon key only',
+    headers: ['apikey: <anon key>'],
+    role: 'bb_<ref>_anon',
+    claim: 'auth.uid() is null',
+    rows: [],
+  },
+  {
+    key: 'service',
+    label: 'Your server',
+    hint: 'service_role key',
+    headers: ['apikey: <service_role key>'],
+    role: 'bb_<ref>_service',
+    claim: 'owns the tables',
+    rows: [
+      { id: 1, title: 'Buy milk' },
+      { id: 2, title: 'Book flights' },
+      { id: 3, title: 'Renew passport' },
+      { id: 4, title: 'Pay rent' },
+    ],
+  },
+];
+const json = (rows: { id: number; title: string }[]) =>
+  rows.length === 0
+    ? '[]'
+    : '[\n' + rows.map((r) => `  { "id": ${r.id}, "title": "${r.title}" }`).join(',\n') + '\n]';
+
+// CSS-only tabs: the radio inputs hold the state, so these panels work without JavaScript.
+const tabCss =
+  callers
+    .map(
+      (c) =>
+        `.demo:has(#caller-${c.key}:checked) [data-panel="${c.key}"]{display:block}` +
+        `.demo:has(#caller-${c.key}:checked) label[for="caller-${c.key}"]{background:var(--paper);color:var(--ink);border-bottom-color:var(--brand)}` +
+        `.demo:has(#caller-${c.key}:focus-visible) label[for="caller-${c.key}"]{outline:2px solid var(--brand);outline-offset:-2px}`,
+    )
+    .join('') +
+  screens
+    .map(
+      (s) =>
+        `.tour:has(#screen-${s.key}:checked) [data-shot="${s.key}"]{display:block}` +
+        `.tour:has(#screen-${s.key}:checked) label[for="screen-${s.key}"]{background:var(--paper-2);color:var(--ink);border-color:var(--brand)}` +
+        `.tour:has(#screen-${s.key}:focus-visible) label[for="screen-${s.key}"]{outline:2px solid var(--brand);outline-offset:-2px}`,
+    )
+    .join('');
+---
+
+<Base title="BuntuBase" description="A free, MIT-licensed Backend-as-a-Service you host yourself. Postgres, auth, storage, realtime, Edge Functions and an MCP server for every project, behind one dashboard and one Rust binary.">
+  <style is:inline set:html={tabCss}></style>
+  <main id="main">
+    <!-- hero -->
+    <section class="hero wrap">
+      <div class="hero-copy">
+        <h1 class="display">Run your own backend.</h1>
+        <p class="lead">
+          BuntuBase is a free, MIT-licensed Backend-as-a-Service. Each project gets its own Postgres database, user
+          sign in, file storage, realtime channels, Edge Functions and an MCP server, all managed from one dashboard.
+        </p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href={doc('quickstart')}>Quickstart <Icon name="arrow" /></a>
+          <a class="btn" href={doc('introduction')}>Read the docs</a>
+        </div>
+        <p class="hero-note">Runs on any Linux host with Docker Compose v2. Free, under the MIT license.</p>
+      </div>
+
+      <div class="term" role="group" aria-label="Install command and the services it starts">
+        <div class="term-head">
+          <span class="mono">docker compose up</span>
+          <button type="button" class="copy" data-copy={site.installCommand} aria-label="Copy the install command">Copy</button>
+        </div>
+        <div class="term-body">
+          <pre class="term-cmd"><code><span class="ps">$</span> docker compose \
+    -f docker-compose.release.yml \
+    --env-file .env.docker up -d</code></pre>
+          <ul class="svc" aria-label="Services that start">
+            {services.map((s, i) => (
+              <li style={`--i:${i}`} class={s.exits ? 'exits' : undefined}>
+                <span class="dot" aria-hidden="true"></span>
+                <span class="svc-name">{s.name}</span>
+                <span class="svc-role">{s.role}{s.exits && <em>, then exits</em>}</span>
+              </li>
+            ))}
+          </ul>
+          <pre class="term-cmd term-check" style="--i:9"><code><span class="ps">$</span> curl -i localhost:8000/up
+<span class="ok">HTTP/1.1 200 OK</span></code></pre>
+        </div>
+      </div>
+    </section>
+
+    <div class="wrap">
+      <figure class="frame hero-shot">
+        <Image
+          src={overview}
+          alt="The BuntuBase dashboard: a project overview with requests over time and usage against its limits"
+          widths={[720, 1200, 1600]}
+          sizes="(min-width: 1250px) 1200px, 100vw"
+          loading="eager"
+          fetchpriority="high"
+          format="webp"
+        />
+      </figure>
+    </div>
+
+    <!-- what a project gets -->
+    <section class="block wrap" id="features">
+      <div class="block-head">
+        <h2 class="h2">What every project gets</h2>
+        <p class="lead">
+          Creating a project provisions its own Postgres database and roles. Everything below works against that
+          database, and each piece has its own page in the docs.
+        </p>
+      </div>
+      <ul class="catalog">
+        {catalog.map((c) => (
+          <li>
+            <a href={c.href}>
+              <span class="c-name">{c.name}</span>
+              <span class="c-text">{c.text}</span>
+              <span class="c-path mono">{c.path}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <!-- row level security demo -->
+    <section class="block wrap" id="rls">
+      <div class="split">
+        <div class="split-copy">
+          <h2 class="h2">Every request runs as someone</h2>
+          <p class="lead">
+            The API key picks a Postgres role and a signed-in user&rsquo;s token supplies the claims. Row level security
+            does the rest, so the rules about who sees what live in your database, next to the data.
+          </p>
+          <div class="code">
+            <button type="button" class="copy" data-copy aria-label="Copy code">Copy</button>
+            <pre class="astro-code"><code><span class="k">alter table</span> todos <span class="k">enable row level security</span>;
+
+<span class="k">create policy</span> own <span class="k">on</span> todos
+  <span class="k">using</span> (owner = <span class="f">auth.uid</span>())
+  <span class="k">with check</span> (owner = <span class="f">auth.uid</span>());</code></pre>
+          </div>
+          <p class="small">
+            Choose who is asking on the right. The table holds four rows, two for each person. The roles and the SQL
+            are the real ones; the data is made up. <a href={doc('guides/database')}>How the database API works</a>
+          </p>
+        </div>
+
+        <div class="demo" role="group" aria-label="Who is asking">
+          {callers.map((c, i) => (
+            <input class="sr-only" type="radio" name="caller" id={`caller-${c.key}`} checked={i === 0} />
+          ))}
+          <div class="demo-tabs">
+            {callers.map((c) => (
+              <label for={`caller-${c.key}`}>
+                <span>{c.label}</span>
+                <small>{c.hint}</small>
+              </label>
+            ))}
+          </div>
+          {callers.map((c) => (
+            <div class="demo-panel" data-panel={c.key}>
+              <pre class="demo-req"><code><span class="verb">GET</span> /v1/project/rest/todos?select=id,title&amp;order=id{'\n'}{c.headers.join('\n')}</code></pre>
+              <p class="demo-as">
+                Runs as <code>{c.role}</code>, where <code>{c.claim}</code>.
+              </p>
+              <pre class="demo-res"><code><span class="status">200</span> {c.rows.length} {c.rows.length === 1 ? 'row' : 'rows'}{'\n'}{json(c.rows)}</code></pre>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- developer workflow -->
+    <section class="block wrap" id="workflow">
+      <div class="block-head">
+        <h2 class="h2">Schema changes are files in git</h2>
+        <p class="lead">
+          Migrations are SQL files you review and commit. The command line applies them, regenerates your TypeScript
+          types, and turns changes made in the dashboard into a migration you can run on staging and production.
+        </p>
+      </div>
+      <div class="pair">
+        <div>
+          <p class="pair-label">Terminal</p>
+          <div class="code">
+            <button type="button" class="copy" data-copy aria-label="Copy code">Copy</button>
+            <pre class="astro-code"><code><span class="c"># in your project, once</span>
+npm install --save-dev @buntubase/sdk
+npx buntubase link \
+  --url https://base.example.com --key "$SERVICE_ROLE_KEY"
+
+npx buntubase make:migration create_notes_table
+npx buntubase migrate
+npx buntubase gen types --out src/database.types.ts
+
+<span class="c"># you changed something in the dashboard?</span>
+npx buntubase db:diff add_tags
+
+npx buntubase functions deploy</code></pre>
+          </div>
+        </div>
+        <div>
+          <p class="pair-label">TypeScript, with <a href={doc('sdk/overview')}>@buntubase/sdk</a></p>
+          <div class="code">
+            <button type="button" class="copy" data-copy aria-label="Copy code">Copy</button>
+            <pre class="astro-code"><code><span class="k">import</span> {'{'} createClient {'}'} <span class="k">from</span> <span class="s">'@buntubase/sdk'</span>
+<span class="k">import type</span> {'{'} Database {'}'} <span class="k">from</span> <span class="s">'./database.types'</span>
+
+<span class="k">const</span> bb = <span class="f">createClient</span>&lt;<span class="t">Database</span>&gt;(url, ANON_KEY)
+
+<span class="k">await</span> bb.auth.<span class="f">signInWithPassword</span>({'{'} email, password {'}'})
+
+<span class="k">const</span> {'{'} data: notes, error {'}'} = <span class="k">await</span> bb
+  .<span class="f">from</span>(<span class="s">'notes'</span>)
+  .<span class="f">select</span>(<span class="s">'id, title, tags(name)'</span>)
+  .<span class="f">order</span>(<span class="s">'created_at'</span>, {'{'} ascending: <span class="n">false</span> {'}'})</code></pre>
+          </div>
+        </div>
+      </div>
+      <p class="small facts">
+        The client has no runtime dependencies and runs in browsers and Node 22+. It covers auth, typed queries, RPC,
+        storage, functions and realtime, and <code>@buntubase/sdk/ssr</code> keeps the session in cookies for Next.js,
+        Nuxt, SvelteKit and Remix. <a href={doc('cli/overview')}>Command line reference</a>
+      </p>
+    </section>
+
+    <!-- MCP -->
+    <section class="block wrap" id="mcp">
+      <div class="split split-flip">
+        <div class="split-copy">
+          <h2 class="h2">Your schema is the tool list</h2>
+          <p class="lead">
+            Every project has an MCP server. Its tools are generated from the project, so when you add a table, agents
+            get <code>select_</code>, <code>insert_</code>, <code>update_</code> and <code>delete_</code> for it.
+          </p>
+          <ul class="plain">
+            <li>Off until an admin switches it on, and read only when it is.</li>
+            <li>Calls go through the same handlers as the API, so RLS and quotas still apply.</li>
+            <li>Any tool group, or single tool, can be switched off.</li>
+          </ul>
+          <p><a class="btn" href={doc('guides/mcp')}>MCP guide</a></p>
+        </div>
+        <div>
+          <div class="code has-head">
+            <div class="code-head">
+              <span class="title">Claude Code</span>
+              <button type="button" class="copy" data-copy={'claude mcp add --transport http buntubase-<ref> https://base.example.com/v1/projects/<ref>/mcp --header "apikey: YOUR_API_KEY"'}>Copy</button>
+            </div>
+            <pre class="astro-code"><code>claude mcp add --transport http buntubase-&lt;ref&gt; \
+  https://base.example.com/v1/projects/&lt;ref&gt;/mcp \
+  --header "apikey: YOUR_API_KEY"</code></pre>
+          </div>
+          <dl class="tools">
+            <div><dt>select_todos</dt><dd>Read rows, filtered and ordered</dd></div>
+            <div><dt>insert_todos</dt><dd>Create rows</dd></div>
+            <div><dt>rpc_add</dt><dd>Call a function in <code>public</code></dd></div>
+            <div><dt>fn_send_receipt</dt><dd>Invoke an Edge Function</dd></div>
+            <div><dt>apply_migration</dt><dd>Change the schema as one named migration</dd></div>
+            <div><dt>get_advisors</dt><dd>Look for missing RLS and other schema risks</dd></div>
+          </dl>
+          <p class="small">Names are examples for a <code>todos</code> table, an <code>add</code> function and a <code>send-receipt</code> Edge Function.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- dashboard tour -->
+    <section class="block wrap" id="dashboard">
+      <div class="block-head">
+        <h2 class="h2">A dashboard for the rest</h2>
+        <p class="lead">
+          Browse data, write SQL, manage users and files, deploy functions and restore backups without leaving the
+          browser. The screenshots show a sample project with made-up data.
+        </p>
+      </div>
+      <div class="tour">
+        {screens.map((s, i) => (
+          <input class="sr-only" type="radio" name="screen" id={`screen-${s.key}`} checked={i === 0} />
+        ))}
+        <div class="tour-tabs" role="group" aria-label="Dashboard pages">
+          {screens.map((s) => (
+            <label for={`screen-${s.key}`}>{s.label}</label>
+          ))}
+        </div>
+        <div class="tour-stage">
+          {screens.map((s, i) => (
+            <figure class="frame tour-shot" data-shot={s.key}>
+              <Image
+                src={s.img}
+                alt={`${s.label}: ${s.text}`}
+                widths={[720, 1200, 1600]}
+                sizes="(min-width: 1250px) 960px, 100vw"
+                loading={i === 0 ? 'eager' : 'lazy'}
+                format="webp"
+              />
+              <figcaption>{s.text}</figcaption>
+            </figure>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- self hosting -->
+    <section class="block wrap" id="self-host">
+      <div class="block-head">
+        <h2 class="h2">One compose file, on your server</h2>
+        <p class="lead">
+          The app is one Rust binary that serves the dashboard and every API. Postgres, Redis and S3-compatible storage
+          run beside it, and Edge Functions run in a container of their own.
+        </p>
+      </div>
+
+      <div class="stack" role="group" aria-label="How the services connect">
+        <div class="stack-in">
+          <div class="box ghost">
+            <b>Browsers, apps and agents</b>
+            <span>Over HTTPS, through your reverse proxy</span>
+          </div>
+        </div>
+        <div class="stack-app">
+          <div class="box main">
+            <b>app <code>:8000</code></b>
+            <span>Dashboard, platform API, and the project APIs: REST, auth, storage, realtime, functions gateway, MCP</span>
+          </div>
+          <div class="box"><b>worker</b><span>Provisions and drops project databases</span></div>
+          <div class="box"><b>scheduler</b><span>Scheduled backups and housekeeping</span></div>
+          <div class="box isolated">
+            <b>functions-runner</b>
+            <span>Bun, one sandboxed process per call. On a private network with no database, Redis or S3 access.</span>
+          </div>
+        </div>
+        <div class="stack-data">
+          <div class="box main">
+            <b>postgres</b>
+            <span>One cluster, one database per project</span>
+            <ul class="dbs mono">
+              <li>buntubase <em>control plane</em></li>
+              <li>bb_k3x9… <em>Storefront</em></li>
+              <li>bb_p7m2… <em>Internal tools</em></li>
+            </ul>
+          </div>
+          <div class="box"><b>redis</b><span>Cache, rate limits, queue and realtime fan-out</span></div>
+          <div class="box"><b>rustfs</b><span>Files and backups. A project can bring its own S3.</span></div>
+        </div>
+      </div>
+
+      <div class="facts-row">
+        <div>
+          <h3>Requirements</h3>
+          <p>A Linux host with Docker and Compose v2. The release image is built for <code>linux/amd64</code>; on ARM, build from source. Start with 2 vCPU and 2 GB and watch it as you add projects.</p>
+        </div>
+        <div>
+          <h3>Ways to run it</h3>
+          <p>The published image, a build from source, a <a href={doc('self-hosting/dokploy')}>Dokploy</a> compose file, or without Docker on a machine with Rust, Node, Postgres and Redis.</p>
+        </div>
+        <div>
+          <h3>Where it stands</h3>
+          <p>Usable and still growing. It is built for a team that hosts it for itself. The <a href={doc('status')}>status page</a> says what is done, what is approximate and what is not planned.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- closing -->
+    <section class="closing wrap">
+      <div class="closing-box">
+        <div>
+          <h2 class="h2">Start with the quickstart</h2>
+          <p class="lead">Install it, create a project, and make your first query with the SDK.</p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href={doc('quickstart')}>Quickstart <Icon name="arrow" /></a>
+            <a class="btn" href={doc('self-hosting/install')}>Install guide</a>
+          </div>
+        </div>
+        <div class="code">
+          <button type="button" class="copy" data-copy={'cp .env.docker.example .env.docker\n# set APP_KEY and PLATFORM_JWT_SECRET, then:\n' + site.installCommand}>Copy</button>
+          <pre class="astro-code"><code>cp .env.docker.example .env.docker
+<span class="c"># set APP_KEY and PLATFORM_JWT_SECRET, then:</span>
+docker compose -f docker-compose.release.yml \
+  --env-file .env.docker up -d</code></pre>
+        </div>
+      </div>
+    </section>
+  </main>
+</Base>
