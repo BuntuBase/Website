@@ -55,6 +55,7 @@ The landing page is progressive: without JavaScript, or with `prefers-reduced-mo
 
 - The pinned story (`#how`) is driven by scroll position. Elements with `data-at=".4"` switch on when the section is 40% scrolled, and `.tl[data-type]` lines type themselves out over that range. Edit the timings in `src/pages/index.astro`.
 - The hero is a grid of project tiles in plain CSS. Each tile loops on its own offset (`--d` is set per tile in `src/pages/index.astro`), shows "creating" for a moment, then flashes ready. It runs without JavaScript, pauses on hover, and under `prefers-reduced-motion` every tile just shows ready. Edit the names in `fleetNames`.
+- The hero is exactly one screen tall (`min-height: 100svh`) and the header sits on top of it, transparent until the page scrolls (`data-top` on `<html>`). Everything inside it is sized in `em`, and the hero's font size follows the viewport height, so it still fits one screen when the browser is zoomed. Keep new hero content in `em`.
 - Every section follows the light or dark theme. There are no sections that stay dark.
 - The only pointer effect is the soft spotlight on the feature tiles, and only on devices with a fine pointer. There is no parallax.
 

@@ -77,6 +77,7 @@ let queued = false;
 function frame() {
   queued = false;
   const y = scrollY;
+  root.toggleAttribute('data-top', y < 8);
   if (bar) {
     const max = root.scrollHeight - innerHeight;
     bar.style.transform = `scaleX(${max > 0 ? clamp(y / max).toFixed(4) : 0})`;

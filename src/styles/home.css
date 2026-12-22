@@ -343,11 +343,20 @@ ul.plain li::marker {
 }
 
 /* ------------------------------------------------------------------- hero */
+/* The hero is exactly one screen with the header on top of it. Everything inside is sized in em, and the
+   font size follows the viewport height, so it still fits on one screen when the page is zoomed. */
 .hero {
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  padding: 4rem 0 4.5rem;
+  display: flex;
+  align-items: center;
+  min-height: 100vh;
+  min-height: 100svh;
+  margin-top: calc(var(--header-h) * -1);
+  padding: var(--header-h) 0 2em;
+  font-size: clamp(10px, 1.9vh, 17.5px);
+  font-size: clamp(10px, 1.9svh, 17.5px);
 }
 .hero-bg {
   position: absolute;
@@ -378,12 +387,12 @@ ul.plain li::marker {
 }
 .hero-grid {
   display: grid;
-  gap: 3.5rem;
+  gap: 3.5em;
   align-items: center;
 }
 .hero-title {
   margin: 0;
-  font-size: clamp(2.9rem, 5.2vw, 4.9rem);
+  font-size: min(4.4em, 5.4vw);
   line-height: 0.98;
 }
 .hero-title .ln {
@@ -421,6 +430,27 @@ ul.plain li::marker {
   font-size: 0.9rem;
   color: var(--ink-3);
 }
+.hero .hero-lead {
+  margin-top: 1.4em;
+  max-width: 30em;
+  font-size: 1.19em;
+}
+.hero .hero-actions {
+  gap: 0.75em;
+  margin-top: 1.9em;
+}
+.hero .btn {
+  gap: 0.5em;
+  min-height: 2.9em;
+  padding: 0 1.2em;
+  border-radius: 0.6em;
+  font-size: 0.95em;
+}
+.hero .hero-note {
+  max-width: 36em;
+  margin-top: 1.1em;
+  font-size: 0.9em;
+}
 
 /* the fleet: every tile is a project, created now and then. The resting state is all of them ready */
 .hero-grid {
@@ -428,40 +458,40 @@ ul.plain li::marker {
 }
 .fleet-box {
   position: relative;
-  height: 33rem;
+  height: 33em;
 }
 .fleet {
   position: absolute;
   top: 0;
   left: 0;
   display: grid;
-  grid-template-columns: repeat(5, 11rem);
-  gap: 0.7rem;
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 24%), linear-gradient(transparent, #000 7%, #000 78%, transparent);
+  grid-template-columns: repeat(8, 11em);
+  gap: 0.7em;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 13em), linear-gradient(transparent, #000 7%, #000 78%, transparent);
   -webkit-mask-composite: source-in;
-  mask-image: linear-gradient(90deg, transparent, #000 24%), linear-gradient(transparent, #000 7%, #000 78%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 13em), linear-gradient(transparent, #000 7%, #000 78%, transparent);
   mask-composite: intersect;
 }
 .fc {
   display: grid;
-  grid-template-columns: 0.5rem minmax(0, 1fr);
-  column-gap: 0.65rem;
+  grid-template-columns: 0.5em minmax(0, 1fr);
+  column-gap: 0.65em;
   align-items: center;
-  padding: 0.65rem 0.85rem;
+  padding: 0.65em 0.85em;
   border: 1px solid var(--line-strong);
-  border-radius: 10px;
+  border-radius: 0.65em;
   background: var(--paper);
 }
 .fc i {
   grid-row: span 2;
-  width: 0.5rem;
-  height: 0.5rem;
+  width: 0.5em;
+  height: 0.5em;
   border-radius: 50%;
   background: var(--ok);
 }
 .fc b {
   overflow: hidden;
-  font-size: 0.86rem;
+  font-size: 0.86em;
   font-weight: 600;
   line-height: 1.25;
   text-overflow: ellipsis;
@@ -469,7 +499,7 @@ ul.plain li::marker {
 }
 .fc code {
   display: grid;
-  font-size: 0.68rem;
+  font-size: 0.68em;
   color: var(--ink-3);
 }
 .fc code span {
@@ -485,8 +515,8 @@ ul.plain li::marker {
   left: 0;
   bottom: 0;
   margin: 0;
-  max-width: 28rem;
-  font-size: 0.86rem;
+  max-width: 28em;
+  font-size: 0.86em;
   color: var(--ink-3);
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -1489,18 +1519,24 @@ ul.plain li::marker {
 }
 
 /* ------------------------------------------------------------- responsive */
-@media (max-width: 1100px) {
+@media (max-width: 900px) {
+  .hero {
+    font-size: 1rem;
+  }
+  .hero-title {
+    font-size: clamp(2.6rem, 8vw, 4.4rem);
+  }
   .hero-grid {
     grid-template-columns: minmax(0, 1fr);
-    gap: 2.5rem;
+    gap: 2.5em;
   }
   .fleet-box {
     height: auto;
   }
   .fleet {
     position: relative;
-    grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
-    max-height: 13.4rem;
+    grid-template-columns: repeat(auto-fill, minmax(9.5em, 1fr));
+    max-height: 13.4em;
     overflow: hidden;
     -webkit-mask-image: linear-gradient(#000 55%, transparent);
     -webkit-mask-composite: source-over;
@@ -1509,7 +1545,7 @@ ul.plain li::marker {
   }
   .fleet-cap {
     position: static;
-    margin-top: 1rem;
+    margin-top: 1em;
   }
 }
 @media (hover: none) {
@@ -1518,10 +1554,6 @@ ul.plain li::marker {
   }
 }
 @media (max-width: 960px) {
-  .hero-grid {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 2.75rem;
-  }
   .block {
     padding-top: 5rem;
   }
@@ -1570,7 +1602,10 @@ ul.plain li::marker {
 }
 @media (max-width: 700px) {
   .hero {
-    padding: 3.25rem 0 4rem;
+    padding-bottom: 1.5rem;
+  }
+  .fleet {
+    max-height: 9em;
   }
   .hero-title {
     font-size: clamp(2.6rem, 13vw, 3.6rem);

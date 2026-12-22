@@ -250,6 +250,14 @@ pre {
   background: color-mix(in srgb, var(--paper) 92%, transparent);
   backdrop-filter: saturate(1.4) blur(10px);
   border-bottom: 1px solid var(--line);
+  transition: background-color 0.25s, border-color 0.25s;
+}
+/* on the landing page the header is part of the hero until the page scrolls */
+html[data-top] .site-header {
+  background: transparent;
+  border-bottom-color: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }
 .site-header .bar {
   height: 100%;

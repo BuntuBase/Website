@@ -130,11 +130,13 @@ const fleetNames = [
   'Newsletter', 'Wiki', 'Tracker', 'Survey', 'Gallery', 'Quiz', 'Jobs', 'Events', 'Recipes', 'Lab',
   'Docs', 'Admin', 'Portal', 'Notes', 'Library', 'Marketplace', 'Atlas', 'Changelog', 'Feedback', 'Roadmap',
   'Studio', 'Courses', 'Reviews', 'Classifieds', 'Roster', 'Inventory', 'Planner', 'Journal', 'Status page', 'Playground',
+  'Coaching', 'Clinic', 'Rentals', 'Volunteers', 'Alumni', 'Bakery', 'Climbing', 'Chess', 'Garden', 'Reading list',
+  'Shelter', 'Tickets', 'Wishlist', 'Translations', 'Telemetry', 'Pantry', 'Poll', 'Raffle',
 ];
 const refChars = 'abcdefghjkmnpqrstvwxz23456789';
 let seed = 7;
 const rand = () => ((seed = (seed * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff);
-const fleet = fleetNames.slice(0, 35).map((name, i) => ({
+const fleet = fleetNames.slice(0, 56).map((name, i) => ({
   name,
   ref: Array.from({ length: 4 }, () => refChars[Math.floor(rand() * refChars.length)]).join(''),
   // spread the tiles over the 26 second loop so only a few are being created at any moment
@@ -149,7 +151,7 @@ const rlsNote: Record<string, string> = {
 };
 ---
 
-<Base title="BuntuBase" description="A free, MIT-licensed Backend-as-a-Service you host yourself. Postgres, auth, storage, realtime, Edge Functions and an MCP server for every project, behind one dashboard and one Rust binary.">
+<Base title="BuntuBase" description="A free, MIT-licensed Backend-as-a-Service you host yourself. Postgres, auth, storage, realtime, Edge Functions and an MCP server for every project, behind one dashboard and one Rust binary." home>
   <style is:inline set:html={tabCss}></style>
   <div class="read-progress" aria-hidden="true"></div>
   <main id="main">
