@@ -55,7 +55,7 @@ The landing page is progressive: without JavaScript, or with `prefers-reduced-mo
 
 - The pinned story (`#how`) is driven by scroll position. Elements with `data-at=".4"` switch on when the section is 40% scrolled, and `.tl[data-type]` lines type themselves out over that range. Edit the timings in `src/pages/index.astro`.
 - Sections that stay dark in both themes carry the `night` class (`global.css` re-scopes the dark tokens for it). The header turns dark while it is over one.
-- Pointer effects (hero parallax, tile spotlight, tilt) only run on devices with a fine pointer.
+- The only pointer effect is the soft spotlight on the feature tiles, and only on devices with a fine pointer. There is no parallax.
 
 ## Writing docs
 

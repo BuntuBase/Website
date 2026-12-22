@@ -141,75 +141,40 @@ const rlsNote: Record<string, string> = {
     <section class="hero night" data-hero>
       <div class="hero-bg" aria-hidden="true">
         <div class="hero-glow"></div>
-        <div class="hero-floor"></div>
-        <div class="hero-beam b1"></div>
-        <div class="hero-beam b2"></div>
-        <div class="hero-fade"></div>
+        <div class="hero-lines"></div>
       </div>
 
-      <div class="wrap hero-grid">
-        <div class="hero-copy">
-          <h1 class="display hero-title" aria-label="Run your own backend.">
-            <span class="ln" aria-hidden="true"><span>Run your</span></span>
-            <span class="ln" aria-hidden="true"><span>own backend.</span></span>
-          </h1>
-          <p class="lead hero-lead">
-            BuntuBase is a free, MIT-licensed Backend-as-a-Service. Each project gets its own Postgres database, user
-            sign in, file storage, realtime channels, Edge Functions and an MCP server, all managed from one dashboard.
-          </p>
-          <div class="hero-actions">
-            <a class="btn btn-primary" href={doc('quickstart')}>Quickstart <Icon name="arrow" /></a>
-            <a class="btn btn-ghost" href={doc('introduction')}>Read the docs</a>
-          </div>
-          <p class="hero-note">Runs on any Linux host with Docker Compose v2. Free, under the MIT license.</p>
+      <div class="wrap hero-center">
+        <h1 class="display hero-title" aria-label="Run your own backend.">
+          <span class="ln" aria-hidden="true"><span>Run your</span></span>
+          <span class="ln" aria-hidden="true"><span>own backend.</span></span>
+        </h1>
+        <p class="lead hero-lead">
+          BuntuBase is a free, MIT-licensed Backend-as-a-Service. Each project gets its own Postgres database, user
+          sign in, file storage, realtime channels, Edge Functions and an MCP server, all managed from one dashboard.
+        </p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href={doc('quickstart')}>Quickstart <Icon name="arrow" /></a>
+          <a class="btn btn-ghost" href={doc('introduction')}>Read the docs</a>
         </div>
-
-        <div class="stage" data-stage>
-          <div class="device tilt-hero" data-device>
-            <div class="device-bar" aria-hidden="true">
-              <i></i><i></i><i></i>
-              <span class="mono">base.example.com/projects/k3x9&hellip;</span>
-            </div>
-            <Image
-              src={overview}
-              alt="The BuntuBase dashboard: a project overview with requests over time and usage against its limits"
-              widths={[720, 1200, 1600]}
-              sizes="(min-width: 1250px) 780px, 100vw"
-              loading="eager"
-              fetchpriority="high"
-              format="webp"
-            />
-            <div class="device-glare" aria-hidden="true"></div>
-          </div>
-
-          <div class="chip chip-term" style="--d:26;--s:.16" role="group" aria-label="Install command and the services it starts">
-            <div class="chip-head mono"><span class="lights" aria-hidden="true"></span>terminal</div>
-            <div class="chip-body mono">
-              <p class="cmd"><span class="ps">$</span> docker compose up -d</p>
-              <ul class="svc-chips" aria-label="Services that start">
-                {services.map((s, i) => (
-                  <li style={`--i:${i}`} class={s.exits ? 'exits' : undefined}>
-                    <span class="dot" aria-hidden="true"></span>{s.name}
-                  </li>
-                ))}
-              </ul>
-              <p class="cmd chk" style="--i:9"><span class="ps">$</span> curl -i localhost:8000/up<br /><span class="ok">HTTP/1.1 200 OK</span></p>
-            </div>
-          </div>
-
-          <div class="chip chip-req mono" style="--d:44;--s:.3" aria-hidden="true">
-            <span class="verb">GET</span> /v1/project/rest/todos
-            <span class="chip-line">runs as <b>bb_&lt;ref&gt;_authenticated</b></span>
-            <span class="chip-line ok">200 &middot; 2 rows</span>
-          </div>
-
-          <div class="chip chip-rls" style="--d:20;--s:.08" aria-hidden="true">
-            <span class="live"></span>Row level security on <b class="mono">todos</b>
-          </div>
-        </div>
+        <p class="hero-note">Runs on any Linux host with Docker Compose v2. Free, under the MIT license.</p>
       </div>
 
-      <a class="scroll-cue" href="#how" aria-label="Scroll to how it works"><span></span></a>
+      <div class="hero-shot">
+        <div class="device-bar" aria-hidden="true">
+          <i></i><i></i><i></i>
+          <span class="mono">base.example.com/projects/k3x9&hellip;</span>
+        </div>
+        <Image
+          src={overview}
+          alt="The BuntuBase dashboard: a project overview with requests over time and usage against its limits"
+          widths={[720, 1200, 1600]}
+          sizes="(min-width: 1250px) 1150px, 100vw"
+          loading="eager"
+          fetchpriority="high"
+          format="webp"
+        />
+      </div>
     </section>
 
     <!-- pinned story -->
@@ -418,7 +383,7 @@ const rlsNote: Record<string, string> = {
           </p>
         </div>
 
-        <div class="demo" role="group" aria-label="Who is asking" data-reveal data-tilt>
+        <div class="demo" role="group" aria-label="Who is asking" data-reveal>
           {callers.map((c, i) => (
             <input class="sr-only" type="radio" name="caller" id={`caller-${c.key}`} checked={i === 0} />
           ))}
@@ -568,7 +533,7 @@ npx buntubase functions deploy</code></pre>
             <label for={`screen-${s.key}`}>{s.label}</label>
           ))}
         </div>
-        <div class="tour-stage" data-tilt>
+        <div class="tour-stage">
           {screens.map((s, i) => (
             <figure class="frame tour-shot" data-shot={s.key}>
               <div class="device-bar" aria-hidden="true">
@@ -586,7 +551,6 @@ npx buntubase functions deploy</code></pre>
               <figcaption>{s.text}</figcaption>
             </figure>
           ))}
-          <div class="device-glare" aria-hidden="true"></div>
         </div>
       </div>
     </section>
@@ -622,8 +586,7 @@ npx buntubase functions deploy</code></pre>
     <section class="closing night" data-closing>
       <div class="hero-bg" aria-hidden="true">
         <div class="hero-glow"></div>
-        <div class="hero-floor"></div>
-        <div class="hero-fade"></div>
+        <div class="hero-lines"></div>
       </div>
       <div class="wrap closing-box">
         <div data-reveal>
