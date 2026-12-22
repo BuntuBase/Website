@@ -30,51 +30,6 @@ const services = [
   { name: 'init', role: 'Creates passwords on first start', exits: true },
 ];
 
-const catalog = [
-  {
-    name: 'Database',
-    text: 'REST over your tables and views, with filters, embedded relations and RPC. Each request runs as the caller\u2019s Postgres role, so row level security decides what they see.',
-    path: '/v1/project/rest',
-    href: doc('guides/database'),
-  },
-  {
-    name: 'Auth',
-    text: 'Email and password, magic links, passkeys, anonymous sign in, 18 social providers and any OIDC issuer. Multi-factor, auth hooks, and an OAuth server of its own.',
-    path: '/v1/project/auth',
-    href: doc('guides/authentication'),
-  },
-  {
-    name: 'Storage',
-    text: 'Public and private buckets governed by RLS policies, signed URLs, image transforms and resumable uploads. On the bundled RustFS or your own S3.',
-    path: '/v1/project/storage',
-    href: doc('guides/storage'),
-  },
-  {
-    name: 'Realtime',
-    text: 'Broadcast, presence and a Postgres change feed that follows row level security. The SDK reconnects and resubscribes by itself.',
-    path: '/v1/project/realtime',
-    href: doc('guides/realtime'),
-  },
-  {
-    name: 'Edge Functions',
-    text: 'TypeScript on Bun, one sandboxed process per call, with versions, rollback and encrypted secrets.',
-    path: '/v1/projects/{ref}/functions/{name}',
-    href: doc('guides/edge-functions'),
-  },
-  {
-    name: 'Backups',
-    text: 'Scheduled dumps, restore in place or into a new project, and point in time recovery with WAL-G.',
-    path: 'Database > Backups',
-    href: doc('guides/backups'),
-  },
-  {
-    name: 'MCP',
-    text: 'A Model Context Protocol server whose tools are generated from your tables, functions and Edge Functions.',
-    path: '/v1/projects/{ref}/mcp',
-    href: doc('guides/mcp'),
-  },
-];
-
 const screens = [
   { key: 'table', label: 'Table Editor', img: tableEditor, text: 'Browse and edit rows, with the RLS status of each table.' },
   { key: 'sql', label: 'SQL Editor', img: sqlEditor, text: 'Saved queries, transactions and a result grid you can export.' },
@@ -140,6 +95,15 @@ const json = (rows: { id: number; title: string }[]) =>
     ? '[]'
     : '[\n' + rows.map((r) => `  { "id": ${r.id}, "title": "${r.title}" }`).join(',\n') + '\n]';
 
+const todoRows = [
+  { id: 1, title: 'Buy milk', owner: 'ann' },
+  { id: 2, title: 'Book flights', owner: 'ann' },
+  { id: 3, title: 'Renew passport', owner: 'bo' },
+  { id: 4, title: 'Pay rent', owner: 'bo' },
+];
+// Which rows row level security hides from each caller.
+const hidden: Record<string, string[]> = { ann: ['bo'], bo: ['ann'], anon: ['ann', 'bo'], service: [] };
+
 // CSS-only tabs: the radio inputs hold the state, so these panels work without JavaScript.
 const tabCss =
   callers
@@ -147,7 +111,9 @@ const tabCss =
       (c) =>
         `.demo:has(#caller-${c.key}:checked) [data-panel="${c.key}"]{display:block}` +
         `.demo:has(#caller-${c.key}:checked) label[for="caller-${c.key}"]{background:var(--paper);color:var(--ink);border-bottom-color:var(--brand)}` +
-        `.demo:has(#caller-${c.key}:focus-visible) label[for="caller-${c.key}"]{outline:2px solid var(--brand);outline-offset:-2px}`,
+        `.demo:has(#caller-${c.key}:focus-visible) label[for="caller-${c.key}"]{outline:2px solid var(--brand);outline-offset:-2px}` +
+        hidden[c.key].map((o) => `.demo:has(#caller-${c.key}:checked) .rls tr[data-owner="${o}"]{opacity:.16;filter:blur(1.6px)}`).join('') +
+        `.demo:has(#caller-${c.key}:checked) .rls-note[data-for="${c.key}"]{display:block}`,
     )
     .join('') +
   screens
@@ -158,90 +124,280 @@ const tabCss =
         `.tour:has(#screen-${s.key}:focus-visible) label[for="screen-${s.key}"]{outline:2px solid var(--brand);outline-offset:-2px}`,
     )
     .join('');
+
+const rlsNote: Record<string, string> = {
+  ann: '2 of 4 rows are visible',
+  bo: '2 of 4 rows are visible',
+  anon: 'no rows are visible',
+  service: 'all 4 rows are visible',
+};
 ---
 
-<Base title="BuntuBase" description="A free, MIT-licensed Backend-as-a-Service you host yourself. Postgres, auth, storage, realtime, Edge Functions and an MCP server for every project, behind one dashboard and one Rust binary.">
+<Base title="BuntuBase" description="A free, MIT-licensed Backend-as-a-Service you host yourself. Postgres, auth, storage, realtime, Edge Functions and an MCP server for every project, behind one dashboard and one Rust binary." night>
   <style is:inline set:html={tabCss}></style>
+  <div class="read-progress" aria-hidden="true"></div>
   <main id="main">
     <!-- hero -->
-    <section class="hero wrap">
-      <div class="hero-copy">
-        <h1 class="display">Run your own backend.</h1>
-        <p class="lead">
-          BuntuBase is a free, MIT-licensed Backend-as-a-Service. Each project gets its own Postgres database, user
-          sign in, file storage, realtime channels, Edge Functions and an MCP server, all managed from one dashboard.
-        </p>
-        <div class="hero-actions">
-          <a class="btn btn-primary" href={doc('quickstart')}>Quickstart <Icon name="arrow" /></a>
-          <a class="btn" href={doc('introduction')}>Read the docs</a>
-        </div>
-        <p class="hero-note">Runs on any Linux host with Docker Compose v2. Free, under the MIT license.</p>
+    <section class="hero night" data-hero>
+      <div class="hero-bg" aria-hidden="true">
+        <div class="hero-glow"></div>
+        <div class="hero-floor"></div>
+        <div class="hero-beam b1"></div>
+        <div class="hero-beam b2"></div>
+        <div class="hero-fade"></div>
       </div>
 
-      <div class="term" role="group" aria-label="Install command and the services it starts">
-        <div class="term-head">
-          <span class="mono">docker compose up</span>
-          <button type="button" class="copy" data-copy={site.installCommand} aria-label="Copy the install command">Copy</button>
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <h1 class="display hero-title" aria-label="Run your own backend.">
+            <span class="ln" aria-hidden="true"><span>Run your</span></span>
+            <span class="ln" aria-hidden="true"><span>own backend.</span></span>
+          </h1>
+          <p class="lead hero-lead">
+            BuntuBase is a free, MIT-licensed Backend-as-a-Service. Each project gets its own Postgres database, user
+            sign in, file storage, realtime channels, Edge Functions and an MCP server, all managed from one dashboard.
+          </p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href={doc('quickstart')}>Quickstart <Icon name="arrow" /></a>
+            <a class="btn btn-ghost" href={doc('introduction')}>Read the docs</a>
+          </div>
+          <p class="hero-note">Runs on any Linux host with Docker Compose v2. Free, under the MIT license.</p>
         </div>
-        <div class="term-body">
-          <pre class="term-cmd"><code><span class="ps">$</span> docker compose \
-    -f docker-compose.release.yml \
-    --env-file .env.docker up -d</code></pre>
-          <ul class="svc" aria-label="Services that start">
-            {services.map((s, i) => (
-              <li style={`--i:${i}`} class={s.exits ? 'exits' : undefined}>
-                <span class="dot" aria-hidden="true"></span>
-                <span class="svc-name">{s.name}</span>
-                <span class="svc-role">{s.role}{s.exits && <em>, then exits</em>}</span>
+
+        <div class="stage" data-stage>
+          <div class="device tilt-hero" data-device>
+            <div class="device-bar" aria-hidden="true">
+              <i></i><i></i><i></i>
+              <span class="mono">base.example.com/projects/k3x9&hellip;</span>
+            </div>
+            <Image
+              src={overview}
+              alt="The BuntuBase dashboard: a project overview with requests over time and usage against its limits"
+              widths={[720, 1200, 1600]}
+              sizes="(min-width: 1250px) 780px, 100vw"
+              loading="eager"
+              fetchpriority="high"
+              format="webp"
+            />
+            <div class="device-glare" aria-hidden="true"></div>
+          </div>
+
+          <div class="chip chip-term" style="--d:26;--s:.16" role="group" aria-label="Install command and the services it starts">
+            <div class="chip-head mono"><span class="lights" aria-hidden="true"></span>terminal</div>
+            <div class="chip-body mono">
+              <p class="cmd"><span class="ps">$</span> docker compose up -d</p>
+              <ul class="svc-chips" aria-label="Services that start">
+                {services.map((s, i) => (
+                  <li style={`--i:${i}`} class={s.exits ? 'exits' : undefined}>
+                    <span class="dot" aria-hidden="true"></span>{s.name}
+                  </li>
+                ))}
+              </ul>
+              <p class="cmd chk" style="--i:9"><span class="ps">$</span> curl -i localhost:8000/up<br /><span class="ok">HTTP/1.1 200 OK</span></p>
+            </div>
+          </div>
+
+          <div class="chip chip-req mono" style="--d:44;--s:.3" aria-hidden="true">
+            <span class="verb">GET</span> /v1/project/rest/todos
+            <span class="chip-line">runs as <b>bb_&lt;ref&gt;_authenticated</b></span>
+            <span class="chip-line ok">200 &middot; 2 rows</span>
+          </div>
+
+          <div class="chip chip-rls" style="--d:20;--s:.08" aria-hidden="true">
+            <span class="live"></span>Row level security on <b class="mono">todos</b>
+          </div>
+        </div>
+      </div>
+
+      <a class="scroll-cue" href="#how" aria-label="Scroll to how it works"><span></span></a>
+    </section>
+
+    <!-- pinned story -->
+    <section class="scene night" id="how" data-scene aria-labelledby="how-title">
+      <div class="scene-pin">
+        <div class="wrap scene-grid">
+          <div class="scene-copy">
+            <h2 class="h2" id="how-title">From <span class="nowrap">compose up</span> to a working API</h2>
+            <ol class="steps">
+              <li data-step="1">
+                <h3>Start the stack</h3>
+                <p>One compose file brings up the app, Postgres, Redis, S3-compatible storage and a sandboxed functions runner. Two containers run once and exit.</p>
               </li>
-            ))}
-          </ul>
-          <pre class="term-cmd term-check" style="--i:9"><code><span class="ps">$</span> curl -i localhost:8000/up
-<span class="ok">HTTP/1.1 200 OK</span></code></pre>
+              <li data-step="2">
+                <h3>Create a project</h3>
+                <p>The worker creates its database and roles. You get a Public key for apps and a Private key for servers.</p>
+              </li>
+              <li data-step="3">
+                <h3>Call it</h3>
+                <p>The key picks the Postgres role, and row level security decides what comes back.</p>
+              </li>
+            </ol>
+
+            <div class="log" aria-label="Terminal output" role="img" aria-describedby="log-text">
+              <div class="log-head mono"><span class="lights" aria-hidden="true"></span>terminal</div>
+              <div class="log-body mono" id="log-text">
+                <p class="tl cmd" data-at=".02" data-type=".1"><span class="ps">$</span> <span class="tx">docker compose -f docker-compose.release.yml --env-file .env.docker up -d</span></p>
+                <p class="tl" data-at=".14"><span class="g">&#9679;</span> app <em>:8000</em></p>
+                <p class="tl" data-at=".17"><span class="g">&#9679;</span> postgres</p>
+                <p class="tl" data-at=".2"><span class="g">&#9679;</span> redis</p>
+                <p class="tl" data-at=".23"><span class="g">&#9679;</span> rustfs</p>
+                <p class="tl" data-at=".26"><span class="g">&#9679;</span> functions-runner</p>
+                <p class="tl" data-at=".29"><span class="g">&#9679;</span> worker, scheduler</p>
+                <p class="tl dim" data-at=".31">&#9675; init, migrate <em>ran once, exited</em></p>
+                <p class="tl c" data-at=".37" data-type=".05"><span class="tx"># Dashboard &gt; New project &gt; Storefront</span></p>
+                <p class="tl" data-at=".46"><span class="g">&#10003;</span> database <b>bb_k3x9&hellip;</b> created</p>
+                <p class="tl" data-at=".49"><span class="g">&#10003;</span> roles anon, authenticated, service</p>
+                <p class="tl" data-at=".52"><span class="g">&#10003;</span> keys <b>bb_pk_&hellip;</b> Public, <b>bb_sk_&hellip;</b> Private</p>
+                <p class="tl cmd" data-at=".62" data-type=".12"><span class="ps">$</span> <span class="tx">curl https://base.example.com/v1/project/rest/todos?select=title -H "apikey: bb_pk_&hellip;"</span></p>
+                <p class="tl ok" data-at=".8">HTTP/1.1 200 OK</p>
+                <p class="tl" data-at=".83">[&#123;"title":"Buy milk"&#125;, &#123;"title":"Book flights"&#125;]</p>
+              </div>
+            </div>
+          </div>
+
+          <figure class="viz" aria-label="How the services connect. Refs and keys are examples.">
+            <svg class="viz-lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+              <path class="ln" pathLength="100" data-at=".6" d="M50 13 L50 30" />
+              <path class="ln" pathLength="100" data-at=".14" d="M36 47 C36 58 20 56 20 66" />
+              <path class="ln" pathLength="100" data-at=".2" d="M50 47 C50 57 53 57 53 66" />
+              <path class="ln" pathLength="100" data-at=".23" d="M64 47 C64 57 83 56 83 66" />
+              <path class="ln" pathLength="100" data-at=".26" d="M68 38.5 L72 38.5" />
+              <path class="ln" pathLength="100" data-at=".29" d="M23 38.5 L30 38.5" />
+              <path class="ln" pathLength="100" data-at=".29" d="M11 47 L11 66" />
+              <path id="route" d="M50 13 L50 38 L36 47 C36 58 20 56 20 66" fill="none" stroke="none" />
+            </svg>
+            <svg class="viz-packets" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+              <circle class="pk" r="1.3"><animateMotion dur="2.6s" repeatCount="indefinite" keyPoints="0;1;0" keyTimes="0;.5;1" calcMode="linear"><mpath href="#route" /></animateMotion></circle>
+              <circle class="pk pk2" r="1.3"><animateMotion dur="2.6s" begin="-1.3s" repeatCount="indefinite" keyPoints="0;1;0" keyTimes="0;.5;1" calcMode="linear"><mpath href="#route" /></animateMotion></circle>
+            </svg>
+
+            <div class="node n-clients" data-at=".6" style="left:30%;top:2%;width:40%;height:11%"><b>Your app</b><span>browser, server, agent</span></div>
+            <div class="node n-app" data-at=".14" style="left:30%;top:30%;width:38%;height:17%"><b>app <em>:8000</em></b><span>dashboard and every API</span></div>
+            <div class="node n-runner" data-at=".26" style="left:72%;top:30%;width:27%;height:17%"><b>functions-runner</b><span>sandbox, no db access</span></div>
+            <div class="node n-worker" data-at=".29" style="left:1%;top:30%;width:22%;height:17%"><b>worker</b><span>scheduler</span></div>
+            <div class="node n-pg" data-at=".17" style="left:1%;top:66%;width:38%;height:31%">
+              <b>postgres</b>
+              <ul class="dbs mono">
+                <li>buntubase <em>control</em></li>
+                <li class="db-new" data-at=".46">bb_k3x9&hellip; <em>Storefront</em></li>
+              </ul>
+            </div>
+            <div class="node n-redis" data-at=".2" style="left:41%;top:66%;width:24%;height:15%"><b>redis</b><span>cache, queue</span></div>
+            <div class="node n-s3" data-at=".23" style="left:67%;top:66%;width:32%;height:15%"><b>rustfs</b><span>files, backups</span></div>
+          </figure>
         </div>
+
+        <div class="scene-meter" aria-hidden="true"><span></span></div>
       </div>
     </section>
 
-    <div class="wrap">
-      <figure class="frame hero-shot">
-        <Image
-          src={overview}
-          alt="The BuntuBase dashboard: a project overview with requests over time and usage against its limits"
-          widths={[720, 1200, 1600]}
-          sizes="(min-width: 1250px) 1200px, 100vw"
-          loading="eager"
-          fetchpriority="high"
-          format="webp"
-        />
-      </figure>
-    </div>
-
     <!-- what a project gets -->
+    <div class="sheet">
     <section class="block wrap" id="features">
-      <div class="block-head">
+      <div class="block-head" data-reveal>
         <h2 class="h2">What every project gets</h2>
         <p class="lead">
           Creating a project provisions its own Postgres database and roles. Everything below works against that
           database, and each piece has its own page in the docs.
         </p>
       </div>
-      <ul class="catalog">
-        {catalog.map((c) => (
-          <li>
-            <a href={c.href}>
-              <span class="c-name">{c.name}</span>
-              <span class="c-text">{c.text}</span>
-              <span class="c-path mono">{c.path}</span>
-            </a>
-          </li>
-        ))}
-      </ul>
+
+      <div class="bento" data-reveal-group>
+        <a class="tile t-db" href={doc('guides/database')} data-reveal data-spot>
+          <div class="tile-copy">
+            <h3>Database</h3>
+            <p>REST over your tables and views, with filters, embedded relations and RPC. Each request runs as the caller&rsquo;s Postgres role, so row level security decides what they see.</p>
+            <span class="c-path mono">/v1/project/rest</span>
+          </div>
+          <div class="vis v-db mono" aria-hidden="true">
+            <div class="v-req"><span class="verb">GET</span> /todos?select=title</div>
+            <ul>
+              <li>Buy milk</li>
+              <li>Book flights</li>
+              <li class="locked">Renew passport</li>
+              <li class="locked">Pay rent</li>
+            </ul>
+            <div class="v-pill">2 of 4 rows</div>
+          </div>
+        </a>
+
+        <a class="tile t-auth" href={doc('guides/authentication')} data-reveal data-spot>
+          <div class="tile-copy">
+            <h3>Auth</h3>
+            <p>Email and password, magic links, passkeys, anonymous sign in, 18 social providers and any OIDC issuer. Multi-factor, auth hooks, and an OAuth server of its own.</p>
+            <span class="c-path mono">/v1/project/auth</span>
+          </div>
+          <ul class="vis v-auth" aria-hidden="true">
+            <li>Email</li><li>Magic link</li><li>Passkeys</li><li>Anonymous</li><li>Google</li><li>GitHub</li><li>Discord</li><li>Any OIDC issuer</li><li>TOTP</li>
+          </ul>
+        </a>
+
+        <a class="tile t-storage" href={doc('guides/storage')} data-reveal data-spot>
+          <div class="tile-copy">
+            <h3>Storage</h3>
+            <p>Public and private buckets governed by RLS policies, signed URLs, image transforms and resumable uploads. On the bundled RustFS or your own S3.</p>
+            <span class="c-path mono">/v1/project/storage</span>
+          </div>
+          <ul class="vis v-storage mono" aria-hidden="true">
+            <li><span>avatars</span><em>public</em></li>
+            <li><span>invoices</span><em class="p">private</em></li>
+            <li><span>exports</span><em class="p">private</em></li>
+          </ul>
+        </a>
+
+        <a class="tile t-rt" href={doc('guides/realtime')} data-reveal data-spot>
+          <div class="tile-copy">
+            <h3>Realtime</h3>
+            <p>Broadcast, presence and a Postgres change feed that follows row level security. The SDK reconnects and resubscribes by itself.</p>
+            <span class="c-path mono">/v1/project/realtime</span>
+          </div>
+          <div class="vis v-rt" aria-hidden="true">
+            <span class="av a1">A</span><span class="av a2">B</span><span class="av a3">C</span>
+            <div class="ev mono"><b>INSERT</b> todos</div>
+          </div>
+        </a>
+
+        <a class="tile t-fn" href={doc('guides/edge-functions')} data-reveal data-spot>
+          <div class="tile-copy">
+            <h3>Edge Functions</h3>
+            <p>TypeScript on Bun, one sandboxed process per call, with versions, rollback and encrypted secrets.</p>
+            <span class="c-path mono">/v1/projects/&#123;ref&#125;/functions/&#123;name&#125;</span>
+          </div>
+          <pre class="vis v-fn" aria-hidden="true"><code><span class="k">export default async</span> (req) <span class="k">=&gt;</span> &#123;
+  <span class="k">const</span> &#123; order_id &#125; = <span class="k">await</span> req.<span class="f">json</span>()
+  <span class="k">return</span> Response.<span class="f">json</span>(&#123; sent: <span class="n">true</span> &#125;)<i class="caret"></i>
+&#125;</code></pre>
+        </a>
+
+        <a class="tile t-bk" href={doc('guides/backups')} data-reveal data-spot>
+          <div class="tile-copy">
+            <h3>Backups</h3>
+            <p>Scheduled dumps, restore in place or into a new project, and point in time recovery with WAL-G.</p>
+            <span class="c-path mono">Database &gt; Backups</span>
+          </div>
+          <div class="vis v-bk mono" aria-hidden="true">
+            <div class="track"><i></i><i></i><i></i><i></i><i></i><i></i><b class="handle"></b></div>
+            <div class="v-bk-l"><span>daily dump</span><span>restore to any second</span></div>
+          </div>
+        </a>
+
+        <a class="tile t-mcp" href={doc('guides/mcp')} data-reveal data-spot>
+          <div class="tile-copy">
+            <h3>MCP</h3>
+            <p>A Model Context Protocol server whose tools are generated from your tables, functions and Edge Functions.</p>
+            <span class="c-path mono">/v1/projects/&#123;ref&#125;/mcp</span>
+          </div>
+          <ul class="vis v-mcp mono" aria-hidden="true">
+            <li>select_todos</li><li>insert_todos</li><li>rpc_add</li><li>fn_send_receipt</li><li>apply_migration</li>
+          </ul>
+        </a>
+      </div>
     </section>
 
     <!-- row level security demo -->
     <section class="block wrap" id="rls">
       <div class="split">
-        <div class="split-copy">
+        <div class="split-copy" data-reveal>
           <h2 class="h2">Every request runs as someone</h2>
           <p class="lead">
             The API key picks a Postgres role and a signed-in user&rsquo;s token supplies the claims. Row level security
@@ -256,12 +412,13 @@ const tabCss =
   <span class="k">with check</span> (owner = <span class="f">auth.uid</span>());</code></pre>
           </div>
           <p class="small">
-            Choose who is asking on the right. The table holds four rows, two for each person. The roles and the SQL
-            are the real ones; the data is made up. <a href={doc('guides/database')}>How the database API works</a>
+            Choose who is asking. The table holds four rows, two for each person, and fades the ones the caller cannot
+            see. The roles and the SQL are the real ones; the data is made up.{' '}
+            <a href={doc('guides/database')}>How the database API works</a>
           </p>
         </div>
 
-        <div class="demo" role="group" aria-label="Who is asking">
+        <div class="demo" role="group" aria-label="Who is asking" data-reveal data-tilt>
           {callers.map((c, i) => (
             <input class="sr-only" type="radio" name="caller" id={`caller-${c.key}`} checked={i === 0} />
           ))}
@@ -271,6 +428,20 @@ const tabCss =
                 <span>{c.label}</span>
                 <small>{c.hint}</small>
               </label>
+            ))}
+          </div>
+          <div class="rls-wrap">
+            <table class="rls mono">
+              <caption class="sr-only">The todos table</caption>
+              <thead><tr><th>id</th><th>title</th><th>owner</th></tr></thead>
+              <tbody>
+                {todoRows.map((r) => (
+                  <tr data-owner={r.owner}><td>{r.id}</td><td>{r.title}</td><td>{r.owner === 'ann' ? 'Ann' : 'Bo'}</td></tr>
+                ))}
+              </tbody>
+            </table>
+            {callers.map((c) => (
+              <p class="rls-note" data-for={c.key}>{rlsNote[c.key]}</p>
             ))}
           </div>
           {callers.map((c) => (
@@ -288,14 +459,14 @@ const tabCss =
 
     <!-- developer workflow -->
     <section class="block wrap" id="workflow">
-      <div class="block-head">
+      <div class="block-head" data-reveal>
         <h2 class="h2">Schema changes are files in git</h2>
         <p class="lead">
           Migrations are SQL files you review and commit. The command line applies them, regenerates your TypeScript
           types, and turns changes made in the dashboard into a migration you can run on staging and production.
         </p>
       </div>
-      <div class="pair">
+      <div class="pair" data-reveal>
         <div>
           <p class="pair-label">Terminal</p>
           <div class="code">
@@ -333,7 +504,7 @@ npx buntubase functions deploy</code></pre>
           </div>
         </div>
       </div>
-      <p class="small facts">
+      <p class="small facts" data-reveal>
         The client has no runtime dependencies and runs in browsers and Node 22+. It covers auth, typed queries, RPC,
         storage, functions and realtime, and <code>@buntubase/sdk/ssr</code> keeps the session in cookies for Next.js,
         Nuxt, SvelteKit and Remix. <a href={doc('cli/overview')}>Command line reference</a>
@@ -343,7 +514,7 @@ npx buntubase functions deploy</code></pre>
     <!-- MCP -->
     <section class="block wrap" id="mcp">
       <div class="split split-flip">
-        <div class="split-copy">
+        <div class="split-copy" data-reveal>
           <h2 class="h2">Your schema is the tool list</h2>
           <p class="lead">
             Every project has an MCP server. Its tools are generated from the project, so when you add a table, agents
@@ -356,7 +527,7 @@ npx buntubase functions deploy</code></pre>
           </ul>
           <p><a class="btn" href={doc('guides/mcp')}>MCP guide</a></p>
         </div>
-        <div>
+        <div data-reveal>
           <div class="code has-head">
             <div class="code-head">
               <span class="title">Claude Code</span>
@@ -381,14 +552,14 @@ npx buntubase functions deploy</code></pre>
 
     <!-- dashboard tour -->
     <section class="block wrap" id="dashboard">
-      <div class="block-head">
+      <div class="block-head" data-reveal>
         <h2 class="h2">A dashboard for the rest</h2>
         <p class="lead">
           Browse data, write SQL, manage users and files, deploy functions and restore backups without leaving the
           browser. The screenshots show a sample project with made-up data.
         </p>
       </div>
-      <div class="tour">
+      <div class="tour" data-reveal>
         {screens.map((s, i) => (
           <input class="sr-only" type="radio" name="screen" id={`screen-${s.key}`} checked={i === 0} />
         ))}
@@ -397,9 +568,13 @@ npx buntubase functions deploy</code></pre>
             <label for={`screen-${s.key}`}>{s.label}</label>
           ))}
         </div>
-        <div class="tour-stage">
+        <div class="tour-stage" data-tilt>
           {screens.map((s, i) => (
             <figure class="frame tour-shot" data-shot={s.key}>
+              <div class="device-bar" aria-hidden="true">
+                <i></i><i></i><i></i>
+                <span class="mono">base.example.com/projects/k3x9&hellip;</span>
+              </div>
               <Image
                 src={s.img}
                 alt={`${s.label}: ${s.text}`}
@@ -411,55 +586,21 @@ npx buntubase functions deploy</code></pre>
               <figcaption>{s.text}</figcaption>
             </figure>
           ))}
+          <div class="device-glare" aria-hidden="true"></div>
         </div>
       </div>
     </section>
 
     <!-- self hosting -->
     <section class="block wrap" id="self-host">
-      <div class="block-head">
-        <h2 class="h2">One compose file, on your server</h2>
+      <div class="block-head" data-reveal>
+        <h2 class="h2">Hosted by you, on your server</h2>
         <p class="lead">
           The app is one Rust binary that serves the dashboard and every API. Postgres, Redis and S3-compatible storage
           run beside it, and Edge Functions run in a container of their own.
         </p>
       </div>
-
-      <div class="stack" role="group" aria-label="How the services connect">
-        <div class="stack-in">
-          <div class="box ghost">
-            <b>Browsers, apps and agents</b>
-            <span>Over HTTPS, through your reverse proxy</span>
-          </div>
-        </div>
-        <div class="stack-app">
-          <div class="box main">
-            <b>app <code>:8000</code></b>
-            <span>Dashboard, platform API, and the project APIs: REST, auth, storage, realtime, functions gateway, MCP</span>
-          </div>
-          <div class="box"><b>worker</b><span>Provisions and drops project databases</span></div>
-          <div class="box"><b>scheduler</b><span>Scheduled backups and housekeeping</span></div>
-          <div class="box isolated">
-            <b>functions-runner</b>
-            <span>Bun, one sandboxed process per call. On a private network with no database, Redis or S3 access.</span>
-          </div>
-        </div>
-        <div class="stack-data">
-          <div class="box main">
-            <b>postgres</b>
-            <span>One cluster, one database per project</span>
-            <ul class="dbs mono">
-              <li>buntubase <em>control plane</em></li>
-              <li>bb_k3x9… <em>Storefront</em></li>
-              <li>bb_p7m2… <em>Internal tools</em></li>
-            </ul>
-          </div>
-          <div class="box"><b>redis</b><span>Cache, rate limits, queue and realtime fan-out</span></div>
-          <div class="box"><b>rustfs</b><span>Files and backups. A project can bring its own S3.</span></div>
-        </div>
-      </div>
-
-      <div class="facts-row">
+      <div class="facts-row" data-reveal>
         <div>
           <h3>Requirements</h3>
           <p>A Linux host with Docker and Compose v2. The release image is built for <code>linux/amd64</code>; on ARM, build from source. Start with 2 vCPU and 2 GB and watch it as you add projects.</p>
@@ -475,18 +616,25 @@ npx buntubase functions deploy</code></pre>
       </div>
     </section>
 
+    </div>
+
     <!-- closing -->
-    <section class="closing wrap">
-      <div class="closing-box">
-        <div>
-          <h2 class="h2">Start with the quickstart</h2>
+    <section class="closing night" data-closing>
+      <div class="hero-bg" aria-hidden="true">
+        <div class="hero-glow"></div>
+        <div class="hero-floor"></div>
+        <div class="hero-fade"></div>
+      </div>
+      <div class="wrap closing-box">
+        <div data-reveal>
+          <h2 class="display closing-title">Start with the quickstart.</h2>
           <p class="lead">Install it, create a project, and make your first query with the SDK.</p>
           <div class="hero-actions">
             <a class="btn btn-primary" href={doc('quickstart')}>Quickstart <Icon name="arrow" /></a>
-            <a class="btn" href={doc('self-hosting/install')}>Install guide</a>
+            <a class="btn btn-ghost" href={doc('self-hosting/install')}>Install guide</a>
           </div>
         </div>
-        <div class="code">
+        <div class="code closing-code" data-reveal>
           <button type="button" class="copy" data-copy={'cp .env.docker.example .env.docker\n# set APP_KEY and PLATFORM_JWT_SECRET, then:\n' + site.installCommand}>Copy</button>
           <pre class="astro-code"><code>cp .env.docker.example .env.docker
 <span class="c"># set APP_KEY and PLATFORM_JWT_SECRET, then:</span>
@@ -496,4 +644,8 @@ docker compose -f docker-compose.release.yml \
       </div>
     </section>
   </main>
+
+  <script>
+    import '../scripts/home.ts';
+  </script>
 </Base>

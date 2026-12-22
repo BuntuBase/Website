@@ -45,7 +45,9 @@
   --radius-l: 14px;
 }
 
-[data-theme='dark'] {
+[data-theme='dark'],
+.night,
+.site-header[data-night] {
   color-scheme: dark;
 
   --paper: #0a0f1e;
@@ -76,6 +78,30 @@
   --hl-ty: #fdba74;
   --hl-c: #6f7c98;
   --shadow-frame: 0 0 0 1px rgba(255, 255, 255, 0.04), 0 24px 60px -24px rgba(0, 0, 0, 0.7);
+}
+
+/* Sections that stay dark in either theme (landing hero, story, closing). */
+.night {
+  --paper: #060a16;
+  --paper-2: #0c1328;
+  --paper-3: #141c38;
+  --line: #1c2542;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  background: var(--paper);
+  color: var(--ink);
+}
+.site-header[data-night] {
+  background: color-mix(in srgb, #060a16 55%, transparent);
+  border-bottom-color: rgba(255, 255, 255, 0.08);
+}
+.site-header[data-night] .logo .for-dark {
+  display: block;
+}
+.site-header[data-night] .logo .for-light {
+  display: none;
+}
+:root {
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 /* ------------------------------------------------------------------- reset */

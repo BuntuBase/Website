@@ -5,8 +5,9 @@ import { site } from '../lib/site';
 interface Props {
   section?: 'docs' | 'sdk' | 'cli' | 'api' | 'about';
   wide?: boolean;
+  night?: boolean;
 }
-const { section, wide = false } = Astro.props;
+const { section, wide = false, night = false } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const links = [
   { key: 'docs', label: 'Docs', href: `${base}/docs/introduction/` },
@@ -15,7 +16,7 @@ const links = [
   { key: 'api', label: 'API', href: `${base}/docs/api/overview/` },
 ];
 ---
-<header class="site-header">
+<header class="site-header" data-night={night ? '' : undefined}>
   <div class={`${wide ? 'wrap-wide' : 'wrap'} bar`}>
     <slot name="before" />
     <Logo />
