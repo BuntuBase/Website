@@ -22,6 +22,7 @@ Creating a project queues a job that creates a Postgres database named `bb_<ref>
 | Storage | Buckets with size and type limits, access rules written as RLS policies, signed URLs, image transforms and resumable uploads. | [Storage](/docs/guides/storage/) |
 | Realtime | WebSocket channels with broadcast, presence and a Postgres change feed that follows row level security. | [Realtime](/docs/guides/realtime/) |
 | Edge Functions | TypeScript or JavaScript handlers on Bun, with versions, rollback, secrets and logs. | [Edge Functions](/docs/guides/edge-functions/) |
+| Cron Jobs | SQL, Edge Functions and HTTP requests on a schedule, with a run history, Run now and limits. | [Cron Jobs](/docs/guides/cron-jobs/) |
 | Backups | Scheduled and manual backups, restore in place or into a new project, and point in time recovery. | [Backups](/docs/guides/backups/) |
 | MCP | A Model Context Protocol server whose tools are generated from the project. | [MCP](/docs/guides/mcp/) |
 

@@ -17,6 +17,7 @@ Set these in `.env.docker`, then run the same `up -d` command again to apply the
 | `PROJECT_RATE_LIMIT` | Requests per minute per project (default `600`). |
 | `QUOTA_*` | Default per-project limits (requests, storage, function calls). `0` means unlimited. Owners can lower them per organization. |
 | `BACKUPS_SCHEDULE` | Default cron (UTC) for scheduled database backups. Each project can set its own. |
+| `CRON_*` | [Cron Jobs](/docs/guides/cron-jobs/): `CRON_ENABLED` (default `true`), `CRON_MAX_JOBS` (`50` per project), `CRON_DEFAULT_TIMEOUT` (`60` seconds), `CRON_MAX_TIMEOUT` (`600`), `CRON_MIN_INTERVAL` (`60`, never lower), `CRON_MAX_CONCURRENT` (`16` runs at once per scheduler process), `CRON_PROJECT_CONCURRENT` (`4` per project) and `CRON_RUN_HISTORY` (`100` runs kept per job). |
 | `OPS_ADMIN_TOKEN` | Turns on `/metrics` (Prometheus) and the `/v1/admin/*` API. Empty, or shorter than 16 characters, means both answer `403`. Use a long random value; guesses are throttled per client. |
 | `SECURITY_HSTS_MAX_AGE` | Seconds for the `Strict-Transport-Security` header (default `31536000`). Browsers only honour it over HTTPS. `0` turns it off. |
 | `BUNTUBASE_VERSION` | Release image tag (release compose only). |

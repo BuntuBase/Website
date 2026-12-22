@@ -31,6 +31,7 @@ export const nav: NavGroup[] = [
       'guides/auth-hooks',
       'guides/storage',
       'guides/edge-functions',
+      'guides/cron-jobs',
       'guides/realtime',
       'guides/backups',
       'guides/mcp',
@@ -57,11 +58,11 @@ export const nav: NavGroup[] = [
   },
   {
     title: 'Command line',
-    items: ['cli/overview', 'cli/migrations', 'cli/db-diff', 'cli/types', 'cli/functions', 'cli/init'],
+    items: ['cli/overview', 'cli/migrations', 'cli/db-diff', 'cli/types', 'cli/functions', 'cli/cron', 'cli/init'],
   },
   {
     title: 'API reference',
-    items: ['api/overview', 'api/platform', 'api/auth', 'api/rest', 'api/storage', 'api/realtime', 'api/functions', 'api/ops'],
+    items: ['api/overview', 'api/platform', 'api/auth', 'api/rest', 'api/storage', 'api/realtime', 'api/functions', 'api/cron', 'api/ops'],
   },
   { title: 'About', items: ['architecture', 'status'] },
 ];

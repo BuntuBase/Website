@@ -41,6 +41,7 @@ is refused, so a deploy cannot land in the wrong place.
 | `migrations pull` | Write migrations applied elsewhere as files |
 | `make migration <name>` | A migration and its down file, from a stub |
 | `make function <name>` | An Edge Function from a template |
+| `make cron <name>` | A migration that schedules a [cron job](/docs/cli/cron/), and one that removes it |
 | `make seed` | `buntubase/seed.sql` |
 | `db seed` | Run `buntubase/seed.sql` and `buntubase/seeds/*.sql` |
 | `db diff [name]` | Write a migration from changes made in the dashboard |
@@ -49,13 +50,14 @@ is refused, so a deploy cannot land in the wrong place.
 | `functions deploy [name...]` | Deploy local functions (all by default) |
 | `functions delete <name>` | Delete a function |
 | `functions logs <name>` | Latest invocation logs |
+| `cron list` | The cron jobs, with their next and last run (`cron show`, `run --wait`, `runs`, `enable`, `disable` and `delete` too) |
 | `secrets list` | Names of the secrets, never the values |
 | `secrets set NAME=value ...` | Set secrets (`--from-file .env` for many) |
 | `secrets unset NAME ...` | Remove secrets |
 
 Laravel's `artisan` spelling works for the ones that have a counterpart:
 `migrate` (= `migrations up`), `migrate:status`, `migrate:rollback`,
-`migrate:fresh`, `make:migration`, `make:function`, `make:seed`, `db:seed`,
+`migrate:fresh`, `make:migration`, `make:function`, `make:cron`, `make:seed`, `db:seed`,
 `db:diff` and `gen:types`.
 
 `--help` after any command lists its options.

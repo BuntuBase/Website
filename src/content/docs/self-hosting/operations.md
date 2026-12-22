@@ -10,7 +10,7 @@ short: "Running and updating"
 |---|---|
 | `app` | The dashboard and every API (`/v1/platform`, the project APIs, Realtime, MCP). Port `8000`. |
 | `worker` | The queue: creates and drops each project's database, runs long jobs. Keep it running. |
-| `scheduler` | Scheduled backups and housekeeping. |
+| `scheduler` | Scheduled backups, [Cron Jobs](/docs/guides/cron-jobs/) and housekeeping. |
 | `migrate` | Applies database migrations on each `up`, then exits. |
 | `functions-runner` | Runs Edge Functions (Bun), one sandboxed process per call. It has no database, Redis or S3 access. |
 | `postgres` | Postgres 18 with PostGIS available (off until a project enables it). Holds the control database and one database per project. |

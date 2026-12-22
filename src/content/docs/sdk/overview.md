@@ -56,7 +56,7 @@ Never ship a Private key in a browser bundle or a mobile app.
 
 ## Admin
 
-`bb.admin` covers users (and their factors and passkeys), OAuth providers, the schema, SQL, and the tables on the realtime change feed. It needs the Private key, which bypasses row level security. Use it on a server only.
+`bb.admin` covers users (and their factors and passkeys), OAuth providers, the schema, SQL, the tables on the realtime change feed, and [cron jobs](/docs/guides/cron-jobs/). It needs the Private key, which bypasses row level security. Use it on a server only.
 
 ```ts
 const admin = createClient('https://base.example.com', SERVICE_ROLE_KEY).admin
@@ -64,6 +64,13 @@ const admin = createClient('https://base.example.com', SERVICE_ROLE_KEY).admin
 await admin.createUser({ email: 'ann@example.com', password: 'a-long-Passw0rd!', email_confirm: true })
 await admin.inviteUserByEmail('bo@example.com', { redirectTo: 'https://app.example.com/welcome' })
 await admin.addRealtimeTable('todos')
+
+// Jobs on a schedule (five fields, UTC, at most once a minute)
+await admin.cron.create({ name: 'nightly-cleanup', schedule: '0 3 * * *', sql: 'delete from sessions where expires_at < now()' })
+await admin.cron.create({ name: 'daily-digest', schedule: '30 6 * * 1-5', function: 'send-digest', body: { audience: 'all' } })
+await admin.cron.run('nightly-cleanup')
+await admin.cron.runs({ job: 'nightly-cleanup', status: 'failed' })
+await admin.cron.setActive('daily-digest', false)
 ```
 
 ## Development

@@ -32,6 +32,8 @@ await bb.functions.invoke('send-receipt', { body: { order_id: 42 } })
 
 The URL is `/v1/projects/{ref}/functions/{name}`, which is the URL the dashboard shows. Any method and any sub path works: `/{name}/{path...}`. The `apikey` header is optional there; if you send it, it must belong to the project.
 
+Run one on a schedule with [Cron Jobs](/docs/guides/cron-jobs/): the job calls the function with the method, path, headers and body you set.
+
 ## Who may call it
 
 Each function has a `verify_jwt` setting, on by default.

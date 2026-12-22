@@ -36,6 +36,7 @@ Clients that support OAuth can instead use the project's own [OAuth server](/doc
 | `get_advisors` | Find schema risks, such as tables without RLS. |
 | `generate_types` | TypeScript types for the schema. |
 | Functions and storage tools | Manage Edge Functions, their secrets and buckets. |
+| `list_cron_jobs`, `create_cron_job`, `update_cron_job`, `delete_cron_job`, `run_cron_job`, `get_cron_runs` | Manage [Cron Jobs](/docs/guides/cron-jobs/) and read how their runs went. |
 
 The **Tools** list on the MCP page shows every tool with its name, whether it writes, and whether it needs the Private key, and lets you search and switch them.
 

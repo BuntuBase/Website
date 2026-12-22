@@ -14,7 +14,7 @@ Backups are staged on disk and, with `BACKUPS_STORAGE=true` or when a project ti
 ## Restore
 
 - **In place.** The backup is loaded into a scratch database that then replaces the project's database. A safety backup of the current state is taken first, so you can undo a restore. Administrators and Owners can restore.
-- **Into a new project.** Creates a second project from a backup and leaves the original alone. Useful for testing a restore or branching off a copy.
+- **Into a new project.** Creates a second project from a backup and leaves the original alone. Useful for testing a restore or branching off a copy. [Cron jobs](/docs/guides/cron-jobs/) that came with the backup are paused in the copy, so it does not repeat what the original does; turn on the ones you want.
 
 Restoring needs the same `APP_KEY` the backup was made with, because encrypted settings travel with it.
 
