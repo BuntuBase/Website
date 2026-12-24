@@ -27,7 +27,7 @@ socket open.
 |---|---|---|
 | `subscribe` | `topic`, `config` | Joins a topic; the reply is followed by `presence_state` |
 | `unsubscribe` | `topic` | Leaves it (and its presence) |
-| `broadcast` | `topic`, `event`, `payload` | Sends to every subscriber of the topic; must be subscribed |
+| `broadcast` | `topic`, `event`, `payload` | Sends to every subscriber of the topic; must be subscribed (and, on a private channel, allowed to send) |
 | `presence_track` | `topic`, `payload` (object) | Sets this socket's presence on the topic, replacing the old one |
 | `presence_untrack` | `topic` | Clears it |
 | `access_token` | `token` (string or `null`) | Switches the end user (or back to `anon`) without reconnecting |
@@ -57,8 +57,54 @@ Server messages:
 | `broadcast` | `{topic, event, payload}` |
 | `presence_state` | `{topic, state: {key: {metas: [meta…]}}}`; each meta has a `presence_ref` |
 | `presence_diff` | `{topic, joins, leaves}`, same shape as `state` |
-| `postgres_changes` | `{topic, payload: {schema, table, type, record, old_record, old_truncated, commit_timestamp}}` |
-| `system` | `{event, message}`; `event` is `closed`, `token_expired` or `unauthorized`, then the socket closes with code 1008 |
+| `postgres_changes` | `{topic, ids, payload: {schema, table, type, record, old_record, old_truncated, commit_timestamp}}` |
+| `system` | `{event, message}`; `event` is `closed`, `token_expired` or `unauthorized`, then the socket closes with code 1008. `access_denied` carries a `topic` and closes only that private channel |
+
+A topic may list several `changes`, also for one table. A change arrives once
+per topic when the row passes any of them; `ids` are the places (from 0) in
+`changes` of the ones it passed. Each distinct filter costs a read per change,
+so one socket may have at most `REALTIME_MAX_CHANNELS` change subscriptions on
+one table (else `429`).
+
+## Private channels
+
+Broadcast and presence on an ordinary topic are open to anyone with a key,
+guests included. A topic that starts with `private:` is open only to callers
+the project's RLS policies on `realtime.messages` allow:
+
+- `SELECT`: subscribe, and receive its broadcasts and presence.
+- `INSERT`: `broadcast` and `presence_track`.
+
+Without a policy nobody gets in; `service_role` always does. Inside a policy
+`realtime.topic()` is the topic being asked about, `auth.uid()` and
+`auth.jwt()` are the caller. The server tries the policies with a row it rolls
+back, so the table stays empty. For example a chat between a customer and the
+shop's staff, one topic per conversation (`private:chat:<id>`):
+
+```sql
+drop policy if exists chat_join on realtime.messages;
+create policy chat_join on realtime.messages for select using (
+  exists (select 1 from public.conversations c
+          where 'private:chat:' || c.id = realtime.topic())
+);
+drop policy if exists chat_send on realtime.messages;
+create policy chat_send on realtime.messages for insert with check (
+  exists (select 1 from public.conversations c
+          where 'private:chat:' || c.id = realtime.topic())
+);
+```
+
+The subquery runs as the caller, so RLS on `conversations` decides who sees
+which conversation. Keep it enabled on that table, or every caller passes. Use `realtime.topic()` rather than the `topic` column in a
+subquery: a bare `topic` would mean the subquery table's column if it has one.
+
+The policies are asked on subscribe, when `access_token` changes, and every
+`API_KEY_CACHE_TTL` seconds (at least 5). Someone who loses access keeps
+receiving until that check, then gets `access_denied`. A refused subscribe or
+send is an `error` reply. Broadcasts don't say who sent them: everyone allowed
+to send can put any name in the payload.
+
+## Change events
 
 Change events follow RLS: for `INSERT`/`UPDATE` the row is read back as each
 subscriber (role, claims, filter), so it arrives only if they could `SELECT`

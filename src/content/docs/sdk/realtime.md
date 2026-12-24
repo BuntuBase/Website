@@ -17,7 +17,13 @@ await room.track({ name: 'Ann' })
 ```
 
 Add `postgres_changes` handlers before `subscribe()`; the table must be on
-the change feed (`bb.admin.addRealtimeTable`).
+the change feed (`bb.admin.addRealtimeTable`). One channel may have several
+filters on a table; each handler hears only the rows its own filter passes.
+
+**Private channels.** Start a topic with `private:` and only those your RLS
+policies on `realtime.messages` allow get in. A refusal reaches the `subscribe`
+callback as `CHANNEL_ERROR`, also later if the access is taken away. See
+[private channels](/docs/guides/realtime/#private-channels).
 
 **Reconnect.** When the socket drops (network, server restart, a ping with no
 answer within `heartbeatTimeoutMs`) the SDK reconnects by itself with

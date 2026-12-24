@@ -25,6 +25,17 @@ await room.track({ name: 'Ann' })
 
 Add `postgres_changes` handlers before `subscribe()`. More in the [SDK realtime page](/docs/sdk/realtime/).
 
+## Private channels
+
+Broadcast and presence on an ordinary topic are open to anyone with your public key, so put nothing private there. A topic that starts with `private:` is open only to callers your RLS policies on `realtime.messages` allow: `SELECT` to join and receive, `INSERT` to send and track presence. Without a policy nobody gets in.
+
+```sql
+create policy lobby on realtime.messages for all
+  using (realtime.topic() = 'private:lobby' and auth.role() = 'authenticated');
+```
+
+The [realtime API](/docs/api/realtime/#private-channels) has a chat example with one topic per conversation and says when access is checked again.
+
 ## The change feed follows RLS
 
 A table must be added to the feed, with a Private key. The table needs a primary key.
@@ -37,7 +48,7 @@ Adding a table puts an `AFTER INSERT OR UPDATE OR DELETE` trigger on it that not
 
 Deletes carry only the old primary key, and go only to callers that skip RLS on the table or face none. With `old_values: true` a table also sends the whole old row on updates and deletes. That copy is **not** re-checked against RLS, so turn it on only for tables where that is fine.
 
-A subscription can filter with the same column filters as REST, such as `done=eq.true`.
+A subscription can filter with the same column filters as REST, such as `done=eq.true`. A channel may have several filters on one table; each handler hears only the rows its own filter passes.
 
 ## Authentication over time
 
